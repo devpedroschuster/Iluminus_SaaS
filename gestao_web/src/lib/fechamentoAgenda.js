@@ -98,6 +98,14 @@ export function rotuloFechamento(f) {
   return temFaixa(f) ? `${datas} das ${hhmm(f.hora_inicio)} às ${hhmm(f.hora_fim)}` : datas;
 }
 
+// Feriados da API que ainda valem importar: de hoje em diante e sem fechamento
+// de dia inteiro já cobrindo o dia.
+export function feriadosParaImportar(feriadosApi, fechamentos, hoje) {
+  return (feriadosApi ?? []).filter(
+    (f) => f.data >= hoje && !fechamentoDoDiaInteiro(f.data, fechamentos),
+  );
+}
+
 // Primeiro erro do formulário "Fechar agenda" (ou null). Datas 'yyyy-MM-dd' e
 // horas 'HH:mm' comparam como texto.
 export function validarFormFechamento({ dataInicio, dataFim, soHoras, horaInicio, horaFim, motivo }, hoje) {

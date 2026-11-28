@@ -3,6 +3,7 @@ import {
   fechamentoDaAula,
   fechamentoDoDiaInteiro,
   slotFechado,
+  feriadosParaImportar,
   eventosDeFechamento,
   rotuloFechamento,
   validarFormFechamento,
@@ -162,5 +163,25 @@ describe('validarFormFechamento', () => {
   });
   it('exige o motivo', () => {
     expect(validarFormFechamento({ ...ok, motivo: '  ' }, hoje)).toBe('Informe o motivo.');
+  });
+});
+
+describe('feriadosParaImportar', () => {
+  const hoje = '2026-11-20';
+  const api = [
+    { data: '2026-11-02', nome: 'Finados' },
+    { data: '2026-11-20', nome: 'Consciência Negra' },
+    { data: '2026-12-25', nome: 'Natal' },
+  ];
+  it('tira o que já passou', () => {
+    expect(feriadosParaImportar(api, [], hoje).map((f) => f.data)).toEqual(['2026-11-20', '2026-12-25']);
+  });
+  it('tira o dia já coberto por fechamento de dia inteiro', () => {
+    const fechamentos = [{ id: 1, data_inicio: '2026-12-24', data_fim: '2026-12-26', hora_inicio: null, hora_fim: null }];
+    expect(feriadosParaImportar(api, fechamentos, hoje).map((f) => f.data)).toEqual(['2026-11-20']);
+  });
+  it('mantém o dia que só tem fechamento por faixa de horas', () => {
+    const fechamentos = [{ id: 1, data_inicio: '2026-12-25', data_fim: '2026-12-25', hora_inicio: '10:00', hora_fim: '12:00' }];
+    expect(feriadosParaImportar(api, fechamentos, hoje).map((f) => f.data)).toContain('2026-12-25');
   });
 });

@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, Camera, CalendarDays, User, CreditCard, LogOut, Calendar } from 'lucide-react';
 import { showToast } from '../components/shared/showToast';
 import AbaAgendarAulas from '../components/aluno/AbaAgendarAulas';
+import AvisoFechamentoAgenda from '../components/aluno/AvisoFechamentoAgenda';
 import { PWABanners } from '../components/PWABanners';
 import { statusMensalidadeAluno, hojeBrasilia, formatarCPF, formatarTelefone } from '../lib/utils';
 import {
@@ -220,6 +221,7 @@ export default function AreaAluno() {
               <div><div className="main-header-title">Agendar Aulas</div><div className="main-header-sub">Escolha o dia e reserve sua vaga</div></div>
             </div>
             <div className="main-body">
+              <AvisoFechamentoAgenda />
               <AbaAgendarAulas onFalarComRecepcao={openWhatsApp} />
             </div>
           </div>

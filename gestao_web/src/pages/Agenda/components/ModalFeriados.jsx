@@ -3,6 +3,7 @@ import { Plus, Trash2, RefreshCw } from 'lucide-react';
 import { ModalConfirmacao } from '../../../components/ui/Modal';
 import Input from '../../../components/ui/Input';
 import Button from '../../../components/ui/Button';
+import { rotuloFechamento } from '../../../lib/fechamentoAgenda';
 
 export default function ModalFeriados({ 
   feriados, novoFeriado, setNovoFeriado, savingFeriado, salvarFeriado, 
@@ -44,8 +45,8 @@ export default function ModalFeriados({
             {feriados.map(f => (
               <li key={f.id} className="flex justify-between items-center p-3 bg-destructive-soft text-destructive rounded-xl border border-destructive/20">
                 <div>
-                  <span className="font-black text-sm block">{new Date(f.data + 'T12:00:00').toLocaleDateString('pt-BR')}</span>
-                  <span className="text-xs opacity-90">{f.descricao}</span>
+                  <span className="font-black text-sm block">{rotuloFechamento(f)}</span>
+                  <span className="text-xs opacity-90">{f.motivo}</span>
                 </div>
                 <Button 
                   type="button" 

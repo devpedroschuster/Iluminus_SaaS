@@ -6,6 +6,7 @@ import { agendamentoService } from '../../../services/agendamentoService';
 import { showToast } from '../../../components/shared/showToast';
 import { useConfiguracoesRepasse } from '../../../hooks/useConfiguracoesRepasse';
 import { formatarMoeda } from '../../../lib/utils';
+import { fechamentoDaAula } from '../../../lib/fechamentoAgenda';
 
 // Classifica o motivo do bloqueio a partir da mensagem de erro do service/RPC.
 // Retorna 'lotacao' | 'plano' | null
@@ -53,7 +54,7 @@ function formInicial(valorExperimentalPadrao = '') {
 // ILU-100: só o admin agenda aula experimental (agendar_aula_experimental
 // recusa os outros) e só ele lê configuracoes_repasse — para o professor, a
 // consulta do valor padrão não é feita.
-export function useAgendamento(onSucesso, feriados = [], { isAdmin = false } = {}) {
+export function useAgendamento(onSucesso, fechamentos = [], { isAdmin = false, aulas = [] } = {}) {
   const queryClient = useQueryClient();
   const { data: configRepasse } = useConfiguracoesRepasse({ enabled: isAdmin });
   const valorExperimentalPadrao = configRepasse?.aula_experimental_valor != null
@@ -109,11 +110,15 @@ export function useAgendamento(onSucesso, feriados = [], { isAdmin = false } = {
     if (e) e.preventDefault();
 
     if (agendamentoForm.data_aula) {
-      const ehFeriado = feriados.find(
-        f => f.data === agendamentoForm.data_aula && f.bloqueia_agenda
-      );
-      if (ehFeriado) {
-        showToast.error(`Agenda bloqueada: ${ehFeriado.descricao} é feriado. Escolha outra data.`);
+      const aula = aulas.find(a => String(a.id) === String(agendamentoForm.aula_id));
+      const fechamento = aula && fechamentoDaAula(aula, agendamentoForm.data_aula, fechamentos);
+      if (fechamento) {
+        showToast.error(`Agenda fechada nesta data: ${fechamento.motivo}.`);
+        return false;
+      }
+      // Garantia extra: o banco também avisa que a aula está fechada.
+      if (infoVaga?.fechada) {
+        showToast.error(infoVaga.avisoCritico || 'A agenda está fechada nesta data.');
         return false;
       }
     }
@@ -169,6 +174,8 @@ export function useAgendamento(onSucesso, feriados = [], { isAdmin = false } = {
         setModalLotacao({ isOpen: true, msg: msgErro, tipo: motivo });
         setSavingAgendamento(false);
         return false;
+      } else if (msgErro.includes('agenda está fechada')) {
+        showToast.error(msgErro);
       } else if (msgErro.includes('já possui um agendamento')) {
         showToast.error('Este aluno já está agendado nesta turma nessa data.');
       } else {

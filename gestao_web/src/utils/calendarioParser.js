@@ -1,5 +1,6 @@
 import { format, eachDayOfInterval, addMinutes } from 'date-fns';
 import { emPausaNaData } from '../lib/pausaPlano';
+import { fechamentoDaAula } from '../lib/fechamentoAgenda';
 
 export const DIAS_MAPA = {
   'domingo': 0,
@@ -97,10 +98,6 @@ export function buildFixosIndex(matriculasFixas) {
   return map;
 }
 
-export function isFeriado(dataStr, feriados) {
-  return feriados?.find(f => f.data === dataStr && f.bloqueia_agenda);
-}
-
 // Combina fixos (matrícula) com presencas (já tem fixo-gerado + avulso) e
 // leads. Para fixos: se já existe linha em `presencas` pra essa data
 // (gerada pelo job ou com falta/cancelado registrado), usa o status real
@@ -141,7 +138,7 @@ function compilarAlunosAgendados(aulaId, dataStr, todosFixosDaTurma, indexes) {
   });
 }
 
-export function expandirRecorrencia(aula, inicioVisivel, fimVisivel, feriados, indexes) {
+export function expandirRecorrencia(aula, inicioVisivel, fimVisivel, fechamentos, indexes) {
   const eventos = [];
 
   const diaNormalizado = String(aula.dia_semana || '').toLowerCase();
@@ -159,7 +156,7 @@ export function expandirRecorrencia(aula, inicioVisivel, fimVisivel, feriados, i
     if (dataIterador.getDay() === diaAlvo) {
       const dataStr = format(dataIterador, 'yyyy-MM-dd');
 
-      if (isFeriado(dataStr, feriados)) return;
+      if (fechamentoDaAula(aula, dataStr, fechamentos)) return;
 
       const inicio = new Date(dataIterador);
       inicio.setHours(hora, minuto, 0, 0);
@@ -181,8 +178,8 @@ export function expandirRecorrencia(aula, inicioVisivel, fimVisivel, feriados, i
   return eventos;
 }
 
-export function expandirEventoUnico(aula, feriados, indexes) {
-  if (isFeriado(aula.data_especifica, feriados)) return [];
+export function expandirEventoUnico(aula, fechamentos, indexes) {
+  if (fechamentoDaAula(aula, aula.data_especifica, fechamentos)) return [];
 
   const [ano, mes, dia] = aula.data_especifica.split('-');
   const [hora, minuto] = aula.horario.split(':').map(Number);
@@ -202,20 +199,4 @@ export function expandirEventoUnico(aula, feriados, indexes) {
     isEventoLivre: true,
     alunosAgendados: compilarAlunosAgendados(aula.id, aula.data_especifica, todosFixosDaTurma, indexes)
   }];
-}
-
-export function gerarEventosFeriados(feriados) {
-  if (!feriados) return [];
-  return feriados.filter(f => f.bloqueia_agenda).map(f => {
-    const [ano, mes, dia] = f.data.split('-');
-    return {
-      idUnico: `feriado-${f.id || f.data}`,
-      title: `⛔ ${f.descricao}`,
-      start: new Date(ano, mes - 1, dia, 0, 0, 0, 0),
-      end: new Date(ano, mes - 1, dia, 23, 59, 59, 999),
-      allDay: true,
-      isFeriado: true,
-      dadosOriginais: f
-    };
-  });
 }

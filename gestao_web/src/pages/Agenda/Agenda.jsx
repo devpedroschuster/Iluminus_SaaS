@@ -21,6 +21,7 @@ import { useEventosCalendario } from './hooks/useEventosCalendario';
 import { useAgendamento } from './hooks/useAgendamento';
 import { useListaPresenca } from './hooks/useListaPresenca';
 import { useFeriados } from './hooks/useFeriados';
+import { slotFechado } from '../../lib/fechamentoAgenda';
 
 import FiltrosAgenda from './components/FiltrosAgenda';
 import CalendarioGrade from './components/CalendarioGrade';
@@ -61,7 +62,7 @@ export default function Agenda() {
   const [aulaParaLista, setAulaParaLista] = useState(null);
   const [dataLista, setDataLista] = useState(hojeBrasilia());
 
-  const { aulas, feriados, loading, isError, refetch } = useAgenda();
+  const { aulas, fechamentos, loading, isError, refetch } = useAgenda();
 
   const { data: listaAlunos = [] } = useQuery({
     queryKey: ['alunos', 'ativos-agendamento'],
@@ -166,10 +167,12 @@ const emptyStateEspaco = useMemo(() => {
     acoesEvento: useModal(), feriados: useModal(), excluir: useModal(), encerrar: useModal(),
   };
 
-  const hookAgendamento = useAgendamento(() => modais.agendamento.fechar(), feriados, { isAdmin });
-  const hookLista = useListaPresenca(aulaParaLista, dataLista, modais.lista.isOpen);
+  const hookAgendamento = useAgendamento(() => modais.agendamento.fechar(), fechamentos, { isAdmin, aulas });
+  const hoje = hojeBrasilia();
+  const fechamentosFuturos = fechamentos.filter((f) => f.data_fim >= hoje).length;
+  const hookLista =useListaPresenca(aulaParaLista, dataLista, modais.lista.isOpen);
   const hookFeriados = useFeriados(refetch);
-  const eventosCalendario = useEventosCalendario({ aulas, feriados, ...dadosMes, matriculasFixas: dadosIniciais.matriculasFixas, ...pageState });
+  const eventosCalendario = useEventosCalendario({ aulas, fechamentos, ...dadosMes, matriculasFixas: dadosIniciais.matriculasFixas, ...pageState });
 
   const mutations = useGradeMutations({
     onSuccess: () => {
@@ -181,8 +184,8 @@ const emptyStateEspaco = useMemo(() => {
   const handleSelectSlot = ({ start }) => {
     if (!isAdmin) return;
     const dataStr = format(start, 'yyyy-MM-dd');
-    const ehFeriado = feriados.find((f) => f.data === dataStr && f.bloqueia_agenda);
-    if (ehFeriado) return showToast.error(`Data bloqueada: ${ehFeriado.descricao}`);
+    const fechamento = slotFechado(start, fechamentos);
+    if (fechamento) return showToast.error(`Agenda fechada: ${fechamento.motivo}`);
 
     const dia = format(start, 'eeee', { locale: ptBR }).toLowerCase();
     setNovaAula({
@@ -212,7 +215,7 @@ const emptyStateEspaco = useMemo(() => {
           )}
           {isAdmin && (
             <button onClick={modais.feriados.abrir} className={btnSecondary}>
-              <Ban size={20} /> Bloqueios ({feriados.length})
+              <Ban size={20} /> Fechar agenda ({fechamentosFuturos})
             </button>
           )}
           {isAdmin && (
@@ -295,7 +298,7 @@ const emptyStateEspaco = useMemo(() => {
       idDestacado={idDestacado}
       handleSelectEvent={(ev) => {
         ev.isFeriado
-          ? showToast.error(`Dia bloqueado: ${ev.dadosOriginais.descricao}`)
+          ? showToast.error(`Agenda fechada: ${ev.dadosOriginais.descricao}`)
           : (setEventoSelecionado(ev), modais.acoesEvento.abrir());
       }}
     />
@@ -334,7 +337,7 @@ const emptyStateEspaco = useMemo(() => {
       </Modal>
       {isAdmin && (
         <Modal isOpen={modais.feriados.isOpen} onClose={modais.feriados.fechar} titulo="Gerenciar Bloqueios (Feriados)">
-          <ModalFeriados feriados={feriados} {...hookFeriados} />
+          <ModalFeriados feriados={fechamentos} {...hookFeriados} />
         </Modal>
       )}
 

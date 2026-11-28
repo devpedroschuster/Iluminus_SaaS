@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { gradeService } from '../../../services/gradeService';
+import { fechamentoService } from '../../../services/fechamentoService';
 import { showToast } from '../../../components/shared/showToast';
 
 export function useFeriados(refetch) {
@@ -12,7 +12,7 @@ export function useFeriados(refetch) {
     if (savingFeriado) return;
     setSavingFeriado(true);
     try {
-      await gradeService.cadastrarFeriado(novoFeriado);
+      await fechamentoService.criar({ dataInicio: novoFeriado.data, dataFim: novoFeriado.data, motivo: novoFeriado.descricao });
       showToast.success("Bloqueio adicionado na agenda!");
       setNovoFeriado({ data: '', descricao: '' });
       refetch();
@@ -29,7 +29,7 @@ export function useFeriados(refetch) {
   async function confirmarExclusao() {
     if (!feriadoParaExcluir) return;
     try {
-      await gradeService.excluirFeriado(feriadoParaExcluir);
+      await fechamentoService.reabrir(feriadoParaExcluir);
       showToast.success("Bloqueio removido.");
       refetch();
     } catch {

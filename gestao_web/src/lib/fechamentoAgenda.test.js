@@ -5,6 +5,7 @@ import {
   slotFechado,
   eventosDeFechamento,
   rotuloFechamento,
+  validarFormFechamento,
 } from './fechamentoAgenda';
 
 const fech = (extra) => ({
@@ -130,5 +131,36 @@ describe('rotuloFechamento', () => {
     expect(
       rotuloFechamento(fech({ data_inicio: '2026-12-01', data_fim: '2026-12-05', hora_inicio: '18:00:00', hora_fim: '22:00:00' })),
     ).toBe('01/12 a 05/12 das 18:00 às 22:00');
+  });
+});
+
+describe('validarFormFechamento', () => {
+  const ok = { dataInicio: '2026-12-07', dataFim: '2026-12-07', soHoras: false, horaInicio: '', horaFim: '', motivo: 'Recesso' };
+  const hoje = '2026-12-01';
+
+  it('aceita um fechamento válido', () => {
+    expect(validarFormFechamento(ok, hoje)).toBeNull();
+  });
+  it('exige a data De', () => {
+    expect(validarFormFechamento({ ...ok, dataInicio: '' }, hoje)).toBe('Informe a data De.');
+  });
+  it('Até não pode ser antes de De', () => {
+    expect(validarFormFechamento({ ...ok, dataFim: '2026-12-06' }, hoje)).toBe('A data Até não pode ser antes de De.');
+  });
+  it('Até precisa ser hoje ou depois', () => {
+    expect(validarFormFechamento({ ...ok, dataInicio: '2026-11-20', dataFim: '2026-11-30' }, hoje))
+      .toBe('O fechamento precisa terminar hoje ou depois.');
+  });
+  it('com horas, exige Das e Às e Às depois de Das', () => {
+    const h = { ...ok, soHoras: true };
+    expect(validarFormFechamento(h, hoje)).toBe('Informe Das e Às.');
+    expect(validarFormFechamento({ ...h, horaInicio: '10:00', horaFim: '10:00' }, hoje)).toBe('Às precisa ser depois de Das.');
+    expect(validarFormFechamento({ ...h, horaInicio: '10:00', horaFim: '12:00' }, hoje)).toBeNull();
+  });
+  it('ignora horas quando não é só algumas horas', () => {
+    expect(validarFormFechamento({ ...ok, horaInicio: '12:00', horaFim: '10:00' }, hoje)).toBeNull();
+  });
+  it('exige o motivo', () => {
+    expect(validarFormFechamento({ ...ok, motivo: '  ' }, hoje)).toBe('Informe o motivo.');
   });
 });

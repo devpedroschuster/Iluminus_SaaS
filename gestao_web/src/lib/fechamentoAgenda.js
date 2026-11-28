@@ -97,3 +97,18 @@ export function rotuloFechamento(f) {
       : `${diaMes(f.data_inicio)} a ${diaMes(f.data_fim)}`;
   return temFaixa(f) ? `${datas} das ${hhmm(f.hora_inicio)} às ${hhmm(f.hora_fim)}` : datas;
 }
+
+// Primeiro erro do formulário "Fechar agenda" (ou null). Datas 'yyyy-MM-dd' e
+// horas 'HH:mm' comparam como texto.
+export function validarFormFechamento({ dataInicio, dataFim, soHoras, horaInicio, horaFim, motivo }, hoje) {
+  if (!dataInicio) return 'Informe a data De.';
+  const fim = dataFim || dataInicio;
+  if (fim < dataInicio) return 'A data Até não pode ser antes de De.';
+  if (fim < hoje) return 'O fechamento precisa terminar hoje ou depois.';
+  if (soHoras) {
+    if (!horaInicio || !horaFim) return 'Informe Das e Às.';
+    if (horaFim <= horaInicio) return 'Às precisa ser depois de Das.';
+  }
+  if (!String(motivo ?? '').trim()) return 'Informe o motivo.';
+  return null;
+}

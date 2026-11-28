@@ -20,7 +20,6 @@ import { useGradeMutations } from './hooks/useGradeMutations';
 import { useEventosCalendario } from './hooks/useEventosCalendario';
 import { useAgendamento } from './hooks/useAgendamento';
 import { useListaPresenca } from './hooks/useListaPresenca';
-import { useFeriados } from './hooks/useFeriados';
 import { slotFechado } from '../../lib/fechamentoAgenda';
 
 import FiltrosAgenda from './components/FiltrosAgenda';
@@ -28,7 +27,7 @@ import CalendarioGrade from './components/CalendarioGrade';
 import ModalAgendamento from './components/ModalAgendamento';
 import ModalNovaAula from './components/ModalNovaAula';
 import ModalListaPresenca from './components/ModalListaPresenca';
-import ModalFeriados from './components/ModalFeriados';
+import ModalFechamentos from './components/ModalFechamentos';
 import ModalAcoesEvento from './components/ModalAcoesEvento';
 import BuscaAlunoAgenda from './components/BuscaAlunoAgenda';
 import PainelAlunoAgenda from './components/PainelAlunoAgenda';
@@ -171,7 +170,6 @@ const emptyStateEspaco = useMemo(() => {
   const hoje = hojeBrasilia();
   const fechamentosFuturos = fechamentos.filter((f) => f.data_fim >= hoje).length;
   const hookLista =useListaPresenca(aulaParaLista, dataLista, modais.lista.isOpen);
-  const hookFeriados = useFeriados(refetch);
   const eventosCalendario = useEventosCalendario({ aulas, fechamentos, ...dadosMes, matriculasFixas: dadosIniciais.matriculasFixas, ...pageState });
 
   const mutations = useGradeMutations({
@@ -336,8 +334,8 @@ const emptyStateEspaco = useMemo(() => {
         <ModalListaPresenca {...hookLista} aulaParaLista={aulaParaLista} dataLista={dataLista} setDataLista={setDataLista} isAdmin={isAdmin} />
       </Modal>
       {isAdmin && (
-        <Modal isOpen={modais.feriados.isOpen} onClose={modais.feriados.fechar} titulo="Gerenciar Bloqueios (Feriados)">
-          <ModalFeriados feriados={fechamentos} {...hookFeriados} />
+        <Modal isOpen={modais.feriados.isOpen} onClose={modais.feriados.fechar} titulo="Fechar agenda">
+          <ModalFechamentos onAlterado={refetch} />
         </Modal>
       )}
 

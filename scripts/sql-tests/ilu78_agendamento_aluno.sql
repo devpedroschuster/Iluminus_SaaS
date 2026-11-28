@@ -21,7 +21,9 @@
 --
 -- Datas: v_seg é a segunda-feira da semana que vem (sempre entre hoje+1 e
 -- hoje+7), então seg..dom dessa semana ficam no futuro e dentro da janela de
--- 14 dias. A quarta (v_seg+2) vira feriado só dentro do teste.
+-- 14 dias. A quarta (v_seg+2) vira feriado só dentro do teste. Desde
+-- 20261127120000 o feriado é um fechamento de dia inteiro em
+-- agenda_fechamentos (a tabela feriados não bloqueia mais nada).
 
 DO $test$
 DECLARE
@@ -42,7 +44,7 @@ DECLARE
   v_j jsonb; v_j2 jsonb; v_txt text; v_n int; v_id bigint; v_id2 bigint;
   v_t timestamp; v_tmp bigint; v_tmp2 bigint; v_ini timestamptz; v_ref timestamptz;
 BEGIN
-  IF EXISTS (SELECT 1 FROM feriados WHERE bloqueia_agenda AND data BETWEEN v_seg - 14 AND v_seg + 15) THEN
+  IF EXISTS (SELECT 1 FROM agenda_fechamentos WHERE data_inicio <= v_seg + 15 AND data_fim >= v_seg - 14) THEN
     RAISE EXCEPTION 'RESULTADO ILU-78: SEM DADOS (há feriado real perto das datas do teste)';
   END IF;
 
@@ -114,8 +116,8 @@ BEGIN
   VALUES ('[TESTE ILU-78] Única Qui', v_dias[4], '19:00', false, v_seg + 3, v_md, v_prof) RETURNING id INTO c_unica;
 
   INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_a, c_dan_seg), (a_b, c_dan_seg), (a_a, c_dan_qua);
-  INSERT INTO feriados (data, descricao, bloqueia_agenda) VALUES (v_seg + 2, '[TESTE ILU-78] Feriado', true)
-  ON CONFLICT (data) DO UPDATE SET bloqueia_agenda = true, descricao = EXCLUDED.descricao;
+  INSERT INTO agenda_fechamentos (data_inicio, data_fim, motivo, origem)
+  VALUES (v_seg + 2, v_seg + 2, '[TESTE ILU-78] Feriado', 'feriado');
 
   ---------------------------------------------------------------- S: estrutura e permissões
   -- S1
@@ -997,8 +999,8 @@ BEGIN
     RETURNING id INTO v_tmp;
     INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem, agendado_pelo_app)
     VALUES (a_a, v_tmp, v_hoje - 1, 'agendado', 'avulso', true) RETURNING id INTO v_id;
-    INSERT INTO feriados (data, descricao, bloqueia_agenda) VALUES (v_hoje - 1, '[TESTE ILU-78] Feriado novo', true)
-    ON CONFLICT (data) DO UPDATE SET bloqueia_agenda = true;
+    INSERT INTO agenda_fechamentos (data_inicio, data_fim, motivo, origem)
+    VALUES (v_hoje - 1, v_hoje - 1, '[TESTE ILU-78] Feriado novo', 'feriado');
     INSERT INTO agenda (atividade, dia_semana, horario, eh_recorrente, data_especifica, ativa, modalidade_id, professor_id)
     VALUES ('[TESTE ILU-78] Desativada', v_dias[extract(isodow FROM v_hoje - 2)::int], '19:00', false, v_hoje - 2, false, v_md, v_prof)
     RETURNING id INTO v_tmp2;

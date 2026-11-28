@@ -74,9 +74,15 @@ export default function ModalFechamentos({ onAlterado }) {
     }
   }
 
+  // Cada prévia pedida ganha um número; mudar o formulário invalida o pedido em
+  // andamento, e o resultado de um pedido velho é descartado ao chegar.
+  const pedidoPreviaRef = useRef(0);
+
   function mudar(campo, valor) {
+    pedidoPreviaRef.current += 1;
     setForm((f) => ({ ...f, [campo]: valor }));
     setPrevia(null);
+    setCarregandoPrevia(false);
   }
 
   const depois = () => {
@@ -87,14 +93,18 @@ export default function ModalFechamentos({ onAlterado }) {
   async function verPrevia() {
     const erro = validarFormFechamento(form, hojeBrasilia());
     if (erro) return showToast.error(erro);
+    const pedido = ++pedidoPreviaRef.current;
+    const atual = () => pedido === pedidoPreviaRef.current;
     setCarregandoPrevia(true);
     try {
-      setPrevia(await fechamentoService.previa(periodoDoForm(form)));
+      const resultado = await fechamentoService.previa(periodoDoForm(form));
+      if (atual()) setPrevia(resultado);
     } catch (err) {
+      if (!atual()) return;
       console.error('[ModalFechamentos] previa:', err);
       showToast.error(msgErro(err, 'Erro ao calcular o que será desmarcado.'));
     } finally {
-      setCarregandoPrevia(false);
+      if (atual()) setCarregandoPrevia(false);
     }
   }
 

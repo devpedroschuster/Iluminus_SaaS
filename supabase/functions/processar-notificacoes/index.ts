@@ -11,7 +11,7 @@ import webpush from "npm:web-push@3"
 //
 // Eventos imediatos (1 notificação por evento):
 //   horario_alterado, aula_cancelada, professor_alterado,
-//   aluno_falta, agendamento_removido, aluno_cancelou_aviso
+//   aluno_falta, agendamento_removido, aluno_cancelou_aviso, agenda_fechada
 //
 // Evento agregado (agrupado por aula antes de notificar):
 //   aluno_agendado -> "3 novos alunos confirmados na sua aula de ..."
@@ -51,6 +51,18 @@ const MENSAGENS: Record<string, (p: any) => string> = {
     const hora = horaCurta(p.horario);
     return `Um aluno cancelou a aula de ${p.atividade ?? 'sua turma'} de ${dataCurta(p.data_aula)}${hora ? ` às ${hora}` : ''}.`;
   },
+  // Um aviso por professor por fechamento (criar_fechamento /
+  // aplicar_fechamentos_pendentes), com quantas aulas dele foram desmarcadas.
+  agenda_fechada: (p) => {
+    const inicio = dataCurta(p.data_inicio);
+    const fim = dataCurta(p.data_fim);
+    const periodo = !p.data_fim || p.data_fim === p.data_inicio ? `em ${inicio}` : `de ${inicio} a ${fim}`;
+    const faixa = p.hora_inicio && p.hora_fim ? ` das ${horaCurta(p.hora_inicio)} às ${horaCurta(p.hora_fim)}` : '';
+    const motivo = p.motivo ? ` (${p.motivo})` : '';
+    const n = Number(p.aulas ?? 0);
+    const aulas = n === 1 ? '1 aula sua desmarcada' : `${n} aulas suas desmarcadas`;
+    return `Agenda fechada ${periodo}${faixa}${motivo}. ${aulas}.`;
+  },
 };
 
 function tituloPara(tipo: string): string {
@@ -61,6 +73,7 @@ function tituloPara(tipo: string): string {
   if (tipo === 'agendamento_removido') return '✋ Agendamento removido';
   if (tipo === 'aluno_agendado') return '✅ Novos agendamentos';
   if (tipo === 'aluno_cancelou_aviso') return '🚫 Aluno cancelou';
+  if (tipo === 'agenda_fechada') return '⛔ Agenda fechada';
   return '📅 Atualização na agenda';
 }
 

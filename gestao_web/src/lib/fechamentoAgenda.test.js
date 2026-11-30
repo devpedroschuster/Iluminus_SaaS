@@ -115,12 +115,12 @@ describe('fechamento comparado no horário de São Paulo, em qualquer fuso do na
 
   it.each([
     ['UTC', 0],
-    ['Europe/Lisbon', 0],
+    ['Asia/Tokyo', -540],
+    ['America/New_York', 300],
   ])('fuso %s', (tz, offset) => {
     process.env.TZ = tz;
     // garante que o fuso foi mesmo trocado (não passa por acaso)
     expect(new Date(2026, 10, 30, 0, 0).getTimezoneOffset()).toBe(offset);
-    expect(new Date(2026, 10, 30, 0, 0).getTimezoneOffset()).not.toBe(180);
     expect(fechamentoDaAula({ horario: '23:45:00' }, '2026-11-30', [f])).toBe(f);
     expect(fechamentoDaAula({ horario: '23:15:00' }, '2026-11-30', [f])).toBeNull();
   });

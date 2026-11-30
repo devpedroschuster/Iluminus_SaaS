@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
+import process from 'node:process';
 import {
   fechamentoDaAula,
   fechamentoDoDiaInteiro,
   slotFechado,
+  relogioSaoPaulo,
   feriadosParaImportar,
   eventosDeFechamento,
   rotuloFechamento,
@@ -69,23 +71,58 @@ describe('fechamentoDaAula', () => {
   // Aula que já tinha começado quando o fechamento foi criado não é fechada
   // (igual ao banco: início da aula > criado_em).
   it('fechamento criado depois do início da aula não fecha', () => {
-    const f = fech({ criado_em: new Date(2026, 11, 7, 18, 30).toISOString() });
+    const f = fech({ criado_em: '2026-12-07T21:30:00Z' });
     expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBeNull();
   });
 
   it('fechamento criado antes do início da aula fecha', () => {
-    const f = fech({ criado_em: new Date(2026, 11, 7, 17, 59).toISOString() });
+    const f = fech({ criado_em: '2026-12-07T20:59:00Z' });
     expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBe(f);
   });
 
   it('fechamento criado exatamente no início da aula não fecha', () => {
-    const f = fech({ criado_em: new Date(2026, 11, 7, 18, 0).toISOString() });
+    const f = fech({ criado_em: '2026-12-07T21:00:00Z' });
     expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBeNull();
   });
 
   it('sem criado_em fecha (dados antigos)', () => {
     const f = fech({ criado_em: undefined });
     expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBe(f);
+  });
+});
+
+describe('relogioSaoPaulo', () => {
+  it('converte o instante para o relógio de São Paulo', () => {
+    expect(relogioSaoPaulo('2026-12-01T02:30:00Z')).toBe('2026-11-30 23:30:00');
+  });
+  it('meia-noite não vira 24:00', () => {
+    expect(relogioSaoPaulo('2026-12-01T03:00:00Z')).toBe('2026-12-01 00:00:00');
+  });
+  it('aceita Date', () => {
+    expect(relogioSaoPaulo(new Date('2026-12-01T02:30:00Z'))).toBe('2026-11-30 23:30:00');
+  });
+});
+
+describe('fechamento comparado no horário de São Paulo, em qualquer fuso do navegador', () => {
+  const tzOriginal = process.env.TZ;
+  afterEach(() => {
+    if (tzOriginal === undefined) delete process.env.TZ;
+    else process.env.TZ = tzOriginal;
+  });
+
+  // criado às 23:30 de São Paulo do dia 30/11 (02:30 UTC do dia 01/12)
+  const f = fech({ data_inicio: '2026-11-30', data_fim: '2026-11-30', criado_em: '2026-12-01T02:30:00Z' });
+
+  it.each([
+    ['UTC', 0],
+    ['Europe/Lisbon', 0],
+  ])('fuso %s', (tz, offset) => {
+    process.env.TZ = tz;
+    // garante que o fuso foi mesmo trocado (não passa por acaso)
+    expect(new Date(2026, 10, 30, 0, 0).getTimezoneOffset()).toBe(offset);
+    expect(new Date(2026, 10, 30, 0, 0).getTimezoneOffset()).not.toBe(180);
+    expect(fechamentoDaAula({ horario: '23:45:00' }, '2026-11-30', [f])).toBe(f);
+    expect(fechamentoDaAula({ horario: '23:15:00' }, '2026-11-30', [f])).toBeNull();
   });
 });
 
@@ -118,13 +155,32 @@ describe('slotFechado', () => {
   });
 
   it('horário antes de criado_em não fecha', () => {
-    const d = fech({ criado_em: new Date(2026, 11, 7, 10, 0).toISOString() });
+    const d = fech({ criado_em: '2026-12-07T13:00:00Z' });
     expect(slotFechado(new Date(2026, 11, 7, 9, 0), [d])).toBeNull();
   });
 
   it('horário depois de criado_em fecha', () => {
-    const d = fech({ criado_em: new Date(2026, 11, 7, 10, 0).toISOString() });
+    const d = fech({ criado_em: '2026-12-07T13:00:00Z' });
     expect(slotFechado(new Date(2026, 11, 7, 10, 30), [d])).toBe(d);
+  });
+});
+
+describe('slotFechado com diaInteiro', () => {
+  // criado às 10:00 de São Paulo de 30/11
+  const f = fech({ data_inicio: '2026-11-30', data_fim: '2026-11-30', criado_em: '2026-11-30T13:00:00Z' });
+
+  it('clique de dia inteiro ignora criado_em', () => {
+    expect(slotFechado(new Date(2026, 10, 30, 0, 0), [f], { diaInteiro: true })).toBe(f);
+  });
+  it('sem diaInteiro, horário antes de criado_em não fecha', () => {
+    expect(slotFechado(new Date(2026, 10, 30, 8, 0), [f])).toBeNull();
+  });
+  it('sem diaInteiro, horário depois de criado_em fecha', () => {
+    expect(slotFechado(new Date(2026, 10, 30, 11, 0), [f])).toBe(f);
+  });
+  it('diaInteiro não fecha fechamento só de faixa', () => {
+    const faixa = fech({ data_inicio: '2026-11-30', data_fim: '2026-11-30', hora_inicio: '14:00:00', hora_fim: '18:00:00' });
+    expect(slotFechado(new Date(2026, 10, 30, 0, 0), [faixa], { diaInteiro: true })).toBeNull();
   });
 });
 

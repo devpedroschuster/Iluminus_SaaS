@@ -21,12 +21,39 @@ function cobreData(f, data) {
 
 const temFaixa = (f) => f.hora_inicio != null && f.hora_fim != null;
 
+const FORMATO_SP = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+// Instante (ISO ou Date) -> relógio de São Paulo 'yyyy-MM-dd HH:mm:ss', para
+// comparar como texto com data + horário da aula, igual ao banco, em qualquer
+// fuso do navegador.
+export function relogioSaoPaulo(instante) {
+  const p = Object.fromEntries(
+    FORMATO_SP.formatToParts(new Date(instante)).map(({ type, value }) => [type, value]),
+  );
+  const hora = p.hour === '24' ? '00' : p.hour;
+  return `${p.year}-${p.month}-${p.day} ${hora}:${p.minute}:${p.second}`;
+}
+
+function horaCompleta(hora) {
+  const [h = '00', m = '00', sec = '00'] = String(hora).split(':');
+  return `${h.padStart(2, '0')}:${m.padStart(2, '0')}:${sec.slice(0, 2).padStart(2, '0')}`;
+}
+
 // Um fechamento só cobre o que começa depois de ser criado (igual ao banco:
 // data + horario > criado_em em Brasília): a aula que já tinha começado
 // continua valendo. Sem criado_em (dados antigos/testes), cobre.
-function criadoAntesDe(f, inicioLocal) {
+function criadoAntesDe(f, data, hora) {
   if (!f.criado_em) return true;
-  return inicioLocal > new Date(f.criado_em);
+  return `${data} ${horaCompleta(hora)}` > relogioSaoPaulo(f.criado_em);
 }
 
 // Entre vários fechamentos que cobrem a mesma aula, vale o de menor id (igual ao banco).
@@ -37,11 +64,10 @@ function menorId(lista) {
 export function fechamentoDaAula(aula, data, fechamentos) {
   const inicio = minutos(aula.horario);
   const fim = inicio + (aula.duracao_minutos ?? DURACAO_PADRAO_MIN);
-  const inicioLocal = dataLocal(data, String(aula.horario));
   return menorId(
     (fechamentos ?? []).filter((f) => {
       if (!cobreData(f, data)) return false;
-      if (!criadoAntesDe(f, inicioLocal)) return false;
+      if (!criadoAntesDe(f, data, aula.horario)) return false;
       if (!temFaixa(f)) return true;
       return inicio < minutos(f.hora_fim) && fim > minutos(f.hora_inicio);
     }),
@@ -53,14 +79,18 @@ export function fechamentoDoDiaInteiro(data, fechamentos) {
 }
 
 // Clique na grade: fecha se o dia está fechado inteiro ou se o horário cai na
-// faixa [início, fim), e o horário clicado é depois de criado_em.
-export function slotFechado(inicio, fechamentos) {
+// faixa [início, fim), e o horário clicado é depois de criado_em. `inicio` é o
+// relógio exibido na grade (de São Paulo). Com diaInteiro (clique na visão de
+// mês, que representa o dia todo) vale o fechamento de dia inteiro, sem olhar
+// criado_em.
+export function slotFechado(inicio, fechamentos, { diaInteiro = false } = {}) {
   const data = dataStr(inicio);
+  if (diaInteiro) return fechamentoDoDiaInteiro(data, fechamentos);
   const min = inicio.getHours() * 60 + inicio.getMinutes();
   return menorId(
     (fechamentos ?? []).filter((f) => {
       if (!cobreData(f, data)) return false;
-      if (!criadoAntesDe(f, inicio)) return false;
+      if (!criadoAntesDe(f, data, `${String(inicio.getHours()).padStart(2, '0')}:${String(inicio.getMinutes()).padStart(2, '0')}`)) return false;
       if (!temFaixa(f)) return true;
       return min >= minutos(f.hora_inicio) && min < minutos(f.hora_fim);
     }),

@@ -182,7 +182,8 @@ const emptyStateEspaco = useMemo(() => {
   const handleSelectSlot = ({ start }) => {
     if (!isAdmin) return;
     const dataStr = format(start, 'yyyy-MM-dd');
-    const fechamento = slotFechado(start, fechamentos);
+    // Na visão de mês o clique é no dia (00:00): só conta fechamento de dia inteiro.
+    const fechamento = slotFechado(start, fechamentos, { diaInteiro: pageState.currentView === 'month' });
     if (fechamento) return showToast.error(`Agenda fechada: ${fechamento.motivo}`);
 
     const dia = format(start, 'eeee', { locale: ptBR }).toLowerCase();

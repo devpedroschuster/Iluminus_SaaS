@@ -41,6 +41,12 @@ export const fechamentoService = {
     return rpc('criar_fechamento', { ...paramsPeriodo(periodo), p_motivo: motivo, p_origem: origem });
   },
 
+  // Desmarca as aulas de um fechamento pendente (aplicado_em nulo). Já
+  // aplicado: devolve zeros, sem erro.
+  aplicar(id) {
+    return rpc('aplicar_fechamento', { p_id: id });
+  },
+
   reabrir(id) {
     return rpc('reabrir_fechamento', { p_id: id });
   },

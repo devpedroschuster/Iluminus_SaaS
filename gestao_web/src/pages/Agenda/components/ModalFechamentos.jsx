@@ -92,7 +92,7 @@ const pendente = (f) => f.aplicado_em == null;
 const mensagemReabrir = (f) =>
   pendente(f)
     ? `Remover o fechamento pendente de ${rotuloFechamento(f)}? Ninguém foi desmarcado ainda.`
-    : `Reabrir a agenda em ${rotuloFechamento(f)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas (menos as que já usaram a aula em reposição e as que estão com o plano pausado ou fora do plano nessa data, que continuam com a aula em haver).`;
+    : `Reabrir a agenda em ${rotuloFechamento(f)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas, menos as que já usaram a aula em reposição, as inativas, as com o plano pausado ou fora do plano nessa data e, nas aulas avulsas, as sem cota na semana.`;
 
 const mensagemAplicar = (f) =>
   `Aplicar o fechamento de ${rotuloFechamento(f)}? ${plural(f.alunas, 'aluna', 'alunas')} ${
@@ -194,9 +194,11 @@ export default function ModalFechamentos({ onAlterado }) {
     if (!reabrindo) return;
     try {
       const r = await fechamentoService.reabrir(reabrindo.id);
+      // removidas: linhas de fixo apagadas (o fixo volta a ser presumido),
+      // também aulas de volta para a aluna.
       showToast.success(pendente(reabrindo)
         ? 'Fechamento pendente removido.'
-        : `Agenda reaberta. ${plural(r?.remarcadas, 'aula remarcada', 'aulas remarcadas')}.`);
+        : `Agenda reaberta. ${plural((r?.remarcadas ?? 0) + (r?.removidas ?? 0), 'aula remarcada', 'aulas remarcadas')}.`);
       setNaoRemarcadas(r?.nao_remarcadas ?? []);
       setReabrindo(null);
       depois();

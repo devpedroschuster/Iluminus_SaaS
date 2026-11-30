@@ -138,14 +138,43 @@ describe('ModalFechamentos', () => {
     expect(screen.queryByText('Não voltaram a ficar marcadas:')).toBeNull();
   });
 
-  it('reabrir aplicado mantém o texto de remarcar', async () => {
+  it('reabrir aplicado mantém o texto de remarcar e cita todas as exceções', async () => {
     fechamentoService.listarComContagens.mockResolvedValue([fechamento()]);
     renderizar();
 
     fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
     expect(screen.getByRole('dialog').textContent).toContain(
-      'Reabrir a agenda em 24/12 a 25/12? As alunas desmarcadas por este fechamento voltam a ficar marcadas',
+      'Reabrir a agenda em 24/12 a 25/12? As alunas desmarcadas por este fechamento voltam a ficar marcadas, '
+      + 'menos as que já usaram a aula em reposição, as inativas, as com o plano pausado ou fora do plano nessa '
+      + 'data e, nas aulas avulsas, as sem cota na semana.',
     );
+  });
+
+  it('reabrir conta como remarcadas também as aulas fixas que voltaram', async () => {
+    fechamentoService.listarComContagens.mockResolvedValue([fechamento()]);
+    // 1 avulsa voltou a agendado; 2 linhas de fixo apagadas (o fixo volta).
+    fechamentoService.reabrir.mockResolvedValue({ remarcadas: 1, removidas: 2, nao_remarcadas: [] });
+    renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reabrir' }));
+    });
+
+    expect(showToast.success).toHaveBeenCalledWith('Agenda reaberta. 3 aulas remarcadas.');
+  });
+
+  it('reabrir com só um fixo de volta fala no singular', async () => {
+    fechamentoService.listarComContagens.mockResolvedValue([fechamento()]);
+    fechamentoService.reabrir.mockResolvedValue({ remarcadas: 0, removidas: 1, nao_remarcadas: [] });
+    renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    await act(async () => {
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Reabrir' }));
+    });
+
+    expect(showToast.success).toHaveBeenCalledWith('Agenda reaberta. 1 aula remarcada.');
   });
 
   it('prévia atrasada após limpar', async () => {

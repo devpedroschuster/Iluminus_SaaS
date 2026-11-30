@@ -50,6 +50,13 @@ describe('fechamentoService', () => {
     expect(supabase.rpc).toHaveBeenCalledWith('reabrir_fechamento', { p_id: 7 });
   });
 
+  it('aplicar chama aplicar_fechamento com p_id e devolve as contagens', async () => {
+    supabase.rpc.mockResolvedValue({ data: { canceladas: 2, criadas: 1, professores: 1 }, error: null });
+    const r = await fechamentoService.aplicar(15);
+    expect(supabase.rpc).toHaveBeenCalledWith('aplicar_fechamento', { p_id: 15 });
+    expect(r).toEqual({ canceladas: 2, criadas: 1, professores: 1 });
+  });
+
   it('listarComContagens e meusAvisos chamam as rpcs', async () => {
     supabase.rpc.mockResolvedValue({ data: [], error: null });
     await fechamentoService.listarComContagens('2026-11-01');

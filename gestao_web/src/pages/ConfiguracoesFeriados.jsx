@@ -20,14 +20,17 @@ export default function ConfiguracoesFeriados() {
   const [itens, setItens] = useState(null);
   // Só busca com a lista de fechamentos carregada: sem ela, todo feriado
   // pareceria novo e a importação duplicaria fechamentos.
-  const { fechamentos, isLoading, carregado, isError, invalidar } = useFechamentos();
+  // Nem durante uma nova busca (ex.: logo depois de importar): a lista em mãos
+  // ainda não tem o que acabou de ser criado.
+  const { fechamentos, isLoading, atualizando, carregado, isError, invalidar } = useFechamentos();
+  const listaPronta = carregado && !atualizando;
   // Um segundo clique criaria os fechamentos duas vezes: o ref vale na hora,
   // o estado desabilita o botão na tela.
   const [gravando, setGravando] = useState(false);
   const gravandoRef = useRef(false);
 
   const buscar = async () => {
-    if (!carregado) return;
+    if (!listaPronta) return;
     setBuscando(true);
     setItens(null);
     try {
@@ -133,7 +136,7 @@ export default function ConfiguracoesFeriados() {
               size="lg"
               onClick={buscar}
               loading={buscando}
-              disabled={gravando || !carregado}
+              disabled={gravando || !listaPronta}
               leftIcon={<DownloadCloud size={20} />}
             >
               {buscando ? 'Buscando...' : `Importar feriados de ${ano}`}

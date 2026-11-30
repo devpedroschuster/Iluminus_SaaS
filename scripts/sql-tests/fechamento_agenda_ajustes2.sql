@@ -20,8 +20,22 @@
 --   Q3: a linha do fixo (criada pelo fechamento) é apagada mesmo com a cota
 --       da semana já cheia por outra avulsa; nao_remarcadas vazio.
 --   Q4: plano pausado no dia -> 'Plano pausado nesse dia' (também para a
---       linha do fixo); data_fim do plano antes do dia -> 'Plano não está
---       ativo nesse dia' (prioridade sobre a pausa).
+--       linha do fixo, que é apagada mesmo assim); avulsa com data_fim do
+--       plano 5 dias antes do dia -> 'Plano não está ativo nesse dia'
+--       (prioridade sobre a pausa), continua cancelada.
+--   Q5: fixo já gerado pelo job (agendado, origem 'fixo', ligado como
+--       'agendado') não passa pela cota e é avaliado antes das avulsas:
+--       limite 1, fixo na terça e avulsa na segunda -> o fixo volta a
+--       agendado e a avulsa vem 'Sem cota na semana'.
+--   Q6: linha do fixo criada pelo fechamento, aluna com o plano pausado ao
+--       reabrir -> linha apagada (o fixo é decidido pelas regras do dia) e
+--       listada 'Plano pausado nesse dia'; removidas 0.
+--   Q7: o mesmo com a aluna inativa -> apagada, listada 'Aluna inativa'.
+--   Q8: fixo gerado pelo job com o plano terminado 1 dia antes (fixo não tem
+--       a folga de 5 dias) -> apagado, listado 'Plano não está ativo nesse
+--       dia'.
+--   Q9: folga de 5 dias do app nas avulsas: data_fim 3 dias antes -> volta;
+--       data_fim 5 dias antes -> 'Plano não está ativo nesse dia'.
 --   L1: listar_fechamentos traz 'aulas' (aulas distintas): pendente que
 --       cobre uma turma com 2 alunas -> aulas 1, desmarcacoes 2, alunas 2;
 --       depois de aplicado (contagem pelas ligações), os mesmos números.
@@ -400,8 +414,9 @@ BEGIN
   WHEN OTHERS THEN v_falhas := v_falhas || ('Q3: ' || SQLERRM);
   END;
 
-  -- Q4: A (fixo) com o plano pausado; B (avulsa) com o plano terminado antes
-  -- do dia e também pausado (terminado vem primeiro).
+  -- Q4: A (fixo) com o plano pausado; B (avulsa) com o plano terminado 5
+  -- dias antes do dia (fora da folga do app) e também pausado (terminado vem
+  -- primeiro).
   v_total := v_total + 1;
   BEGIN
     INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_a, v_aula);
@@ -415,7 +430,7 @@ BEGIN
       (a_a, pa_a, v_hoje + 1, v_seg + 30, '[TESTE FECH2] Pausa'),
       (a_b, pa_b, v_hoje + 1, v_seg + 30, '[TESTE FECH2] Pausa');
     UPDATE planos_aluno SET pausado_desde = v_hoje + 1 WHERE id IN (pa_a, pa_b);
-    UPDATE planos_aluno SET data_fim = v_seg - 1 WHERE id = pa_b;
+    UPDATE planos_aluno SET data_fim = v_seg - 5 WHERE id = pa_b;
     v_j := pg_temp.f2_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
     IF (v_j->>'remarcadas')::int IS DISTINCT FROM 0 OR (v_j->>'removidas')::int IS DISTINCT FROM 0
        OR jsonb_typeof(v_j->'nao_remarcadas') IS DISTINCT FROM 'array'
@@ -432,13 +447,158 @@ BEGIN
         v_falhas := v_falhas || ('Q4: item da B diferente do esperado: ' || v_e::text);
       END IF;
     END IF;
-    IF (SELECT status FROM presencas WHERE id = v_id_a) IS DISTINCT FROM 'cancelado'
-       OR (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'cancelado' THEN
-      v_falhas := v_falhas || 'Q4: linha de plano pausado/terminado voltou ou foi apagada'::text;
+    IF EXISTS (SELECT 1 FROM presencas WHERE id = v_id_a) THEN
+      v_falhas := v_falhas || 'Q4: linha do fixo (plano pausado) não foi apagada'::text;
+    END IF;
+    IF (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'cancelado' THEN
+      v_falhas := v_falhas || 'Q4: avulsa de plano terminado voltou ou foi apagada'::text;
     END IF;
     RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
   EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
   WHEN OTHERS THEN v_falhas := v_falhas || ('Q4: ' || SQLERRM);
+  END;
+
+  -- Q5: fixo gerado pelo job (agendado, origem 'fixo') x cota da semana
+  v_total := v_total + 1;
+  BEGIN
+    INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_c, v_aula_ter);
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_c, v_aula_ter, v_seg + 1, 'agendado', 'fixo')
+    RETURNING id INTO v_id_b;
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_c, v_aula, v_seg, 'agendado', 'avulso')
+    RETURNING id INTO v_id_a;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.criar_fechamento(%L, %L, %L, %L, %L)',
+                                           v_seg, v_seg + 1, '05:17', '05:18', 'Q5'));
+    v_f := (v_j->>'id')::bigint;
+    IF (v_j->>'canceladas')::int IS DISTINCT FROM 2 OR (v_j->>'criadas')::int IS DISTINCT FROM 0
+       OR (SELECT status_anterior FROM agenda_fechamento_presencas
+            WHERE fechamento_id = v_f AND presenca_id = v_id_b) IS DISTINCT FROM 'agendado' THEN
+      v_falhas := v_falhas || ('Q5: fechamento não cancelou o fixo gerado e a avulsa: ' || v_j::text);
+    END IF;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
+    IF (v_j->>'remarcadas')::int IS DISTINCT FROM 1 OR (v_j->>'removidas')::int IS DISTINCT FROM 0
+       OR jsonb_typeof(v_j->'nao_remarcadas') IS DISTINCT FROM 'array'
+       OR jsonb_array_length(v_j->'nao_remarcadas') <> 1 THEN
+      v_falhas := v_falhas || ('Q5: resposta diferente do esperado: ' || coalesce(v_j::text, 'null'));
+    ELSE
+      v_e := v_j->'nao_remarcadas'->0;
+      IF (v_e->>'aluno_id')::bigint IS DISTINCT FROM a_c
+         OR (v_e->>'data_aula')::date IS DISTINCT FROM v_seg
+         OR v_e->>'atividade' IS DISTINCT FROM '[TESTE FECH2] Dança segunda'
+         OR v_e->>'motivo' IS DISTINCT FROM 'Sem cota na semana' THEN
+        v_falhas := v_falhas || ('Q5: item diferente do esperado: ' || v_e::text);
+      END IF;
+    END IF;
+    IF (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'agendado'
+       OR (SELECT status FROM presencas WHERE id = v_id_a) IS DISTINCT FROM 'cancelado' THEN
+      v_falhas := v_falhas || 'Q5: não voltou só o fixo gerado'::text;
+    END IF;
+    RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
+  EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
+  WHEN OTHERS THEN v_falhas := v_falhas || ('Q5: ' || SQLERRM);
+  END;
+
+  -- Q6 e Q7: linha do fixo criada pelo fechamento; ao reabrir, plano pausado
+  -- (Q6) ou aluna inativa (Q7): a linha é apagada e a aluna listada.
+  FOR v_n IN 6..7 LOOP
+    v_total := v_total + 1;
+    BEGIN
+      INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_a, v_aula);
+      v_j := pg_temp.f2_como(c_admin, format('SELECT public.criar_fechamento(%L, %L, %L, %L, %L)',
+                                             v_seg, v_seg, '05:17', '05:18', 'Q' || v_n));
+      v_f := (v_j->>'id')::bigint;
+      SELECT id INTO v_id_a FROM presencas WHERE aluno_id = a_a AND aula_id = v_aula AND data_aula = v_seg;
+      IF v_id_a IS NULL OR (v_j->>'criadas')::int IS DISTINCT FROM 1 THEN
+        v_falhas := v_falhas || ('Q' || v_n || ': fechamento não criou a linha do fixo: ' || v_j::text);
+      END IF;
+      IF v_n = 6 THEN
+        INSERT INTO pausas_plano (aluno_id, plano_aluno_id, data_inicio, data_prevista_volta, motivo)
+        VALUES (a_a, pa_a, v_hoje + 1, v_seg + 30, '[TESTE FECH2] Pausa');
+        UPDATE planos_aluno SET pausado_desde = v_hoje + 1 WHERE id = pa_a;
+        v_txt := 'Plano pausado nesse dia';
+      ELSE
+        UPDATE alunos SET ativo = false WHERE id = a_a;
+        v_txt := 'Aluna inativa';
+      END IF;
+      v_j := pg_temp.f2_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
+      IF (v_j->>'remarcadas')::int IS DISTINCT FROM 0 OR (v_j->>'removidas')::int IS DISTINCT FROM 0
+         OR jsonb_typeof(v_j->'nao_remarcadas') IS DISTINCT FROM 'array'
+         OR jsonb_array_length(v_j->'nao_remarcadas') <> 1 THEN
+        v_falhas := v_falhas || ('Q' || v_n || ': resposta diferente do esperado: ' || coalesce(v_j::text, 'null'));
+      ELSE
+        v_e := v_j->'nao_remarcadas'->0;
+        IF (v_e->>'aluno_id')::bigint IS DISTINCT FROM a_a
+           OR (v_e->>'data_aula')::date IS DISTINCT FROM v_seg
+           OR v_e->>'motivo' IS DISTINCT FROM v_txt THEN
+          v_falhas := v_falhas || ('Q' || v_n || ': item diferente do esperado: ' || v_e::text);
+        END IF;
+      END IF;
+      IF EXISTS (SELECT 1 FROM presencas WHERE aluno_id = a_a AND aula_id = v_aula AND data_aula = v_seg) THEN
+        v_falhas := v_falhas || ('Q' || v_n || ': linha do fixo criada pelo fechamento não foi apagada');
+      END IF;
+      RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
+    EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
+    WHEN OTHERS THEN v_falhas := v_falhas || ('Q' || v_n || ': ' || SQLERRM);
+    END;
+  END LOOP;
+
+  -- Q8: fixo gerado pelo job, plano terminado 1 dia antes (fixo: sem folga)
+  v_total := v_total + 1;
+  BEGIN
+    INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_a, v_aula);
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_a, v_aula, v_seg, 'agendado', 'fixo')
+    RETURNING id INTO v_id_a;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.criar_fechamento(%L, %L, %L, %L, %L)',
+                                           v_seg, v_seg, '05:17', '05:18', 'Q8'));
+    v_f := (v_j->>'id')::bigint;
+    IF (v_j->>'canceladas')::int IS DISTINCT FROM 1 OR (v_j->>'criadas')::int IS DISTINCT FROM 0 THEN
+      v_falhas := v_falhas || ('Q8: fechamento não cancelou o fixo gerado: ' || v_j::text);
+    END IF;
+    UPDATE planos_aluno SET data_fim = v_seg - 1 WHERE id = pa_a;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
+    IF (v_j->>'remarcadas')::int IS DISTINCT FROM 0 OR (v_j->>'removidas')::int IS DISTINCT FROM 0
+       OR jsonb_typeof(v_j->'nao_remarcadas') IS DISTINCT FROM 'array'
+       OR jsonb_array_length(v_j->'nao_remarcadas') <> 1 THEN
+      v_falhas := v_falhas || ('Q8: resposta diferente do esperado: ' || coalesce(v_j::text, 'null'));
+    ELSIF (v_j->'nao_remarcadas'->0->>'aluno_id')::bigint IS DISTINCT FROM a_a
+       OR v_j->'nao_remarcadas'->0->>'motivo' IS DISTINCT FROM 'Plano não está ativo nesse dia' THEN
+      v_falhas := v_falhas || ('Q8: item diferente do esperado: ' || (v_j->'nao_remarcadas'->0)::text);
+    END IF;
+    IF EXISTS (SELECT 1 FROM presencas WHERE id = v_id_a) THEN
+      v_falhas := v_falhas || 'Q8: linha do fixo gerado não foi apagada'::text;
+    END IF;
+    RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
+  EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
+  WHEN OTHERS THEN v_falhas := v_falhas || ('Q8: ' || SQLERRM);
+  END;
+
+  -- Q9: folga de 5 dias nas avulsas (A: fim 3 dias antes; B: 5 dias antes)
+  v_total := v_total + 1;
+  BEGIN
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_a, v_aula, v_seg, 'agendado', 'avulso')
+    RETURNING id INTO v_id_a;
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_b, v_aula, v_seg, 'agendado', 'avulso')
+    RETURNING id INTO v_id_b;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.criar_fechamento(%L, %L, %L, %L, %L)',
+                                           v_seg, v_seg, '05:17', '05:18', 'Q9'));
+    v_f := (v_j->>'id')::bigint;
+    UPDATE planos_aluno SET data_fim = v_seg - 3 WHERE id = pa_a;
+    UPDATE planos_aluno SET data_fim = v_seg - 5 WHERE id = pa_b;
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
+    IF (v_j->>'remarcadas')::int IS DISTINCT FROM 1 OR (v_j->>'removidas')::int IS DISTINCT FROM 0
+       OR jsonb_typeof(v_j->'nao_remarcadas') IS DISTINCT FROM 'array'
+       OR jsonb_array_length(v_j->'nao_remarcadas') <> 1 THEN
+      v_falhas := v_falhas || ('Q9: resposta diferente do esperado: ' || coalesce(v_j::text, 'null'));
+    ELSIF (v_j->'nao_remarcadas'->0->>'aluno_id')::bigint IS DISTINCT FROM a_b
+       OR v_j->'nao_remarcadas'->0->>'motivo' IS DISTINCT FROM 'Plano não está ativo nesse dia' THEN
+      v_falhas := v_falhas || ('Q9: item diferente do esperado: ' || (v_j->'nao_remarcadas'->0)::text);
+    END IF;
+    IF (SELECT status FROM presencas WHERE id = v_id_a) IS DISTINCT FROM 'agendado'
+       OR (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'cancelado' THEN
+      v_falhas := v_falhas || 'Q9: folga de 5 dias não aplicada como no app'::text;
+    END IF;
+    RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
+  EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
+  WHEN OTHERS THEN v_falhas := v_falhas || ('Q9: ' || SQLERRM);
   END;
 
   ---------------------------------------------------------------- L: lista com aulas

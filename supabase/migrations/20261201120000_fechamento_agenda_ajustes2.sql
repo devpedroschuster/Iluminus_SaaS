@@ -17,17 +17,22 @@
 --      voltou (nao_remarcadas, para a gestão). Por linha, nesta ordem de
 --      prioridade do motivo: aluna inativa ('Aluna inativa'); plano da aula
 --      fora de início/fim/encerramento no dia ('Plano não está ativo nesse
---      dia'); plano da aula pausado no dia ('Plano pausado nesse dia'); e, só
---      para a linha que era 'agendado' (avulsa/agendamento), cota semanal
---      cheia ('Sem cota na semana': limite da regra do plano da aula para a
---      área, 999 ou sem regra = livre; uso por _uso_semanal, como no
---      agendamento). A turma fixa (linha criada pelo fechamento) não passa
---      pela cota: é o horário contratado. As linhas são avaliadas uma a uma —
---      primeiro as dos fixos, depois as avulsas em ordem de data_aula,
---      horario — e cada remarcação conta na cota da próxima. Quem não volta
---      fica cancelado (em haver), sem ligação. Já começou, reposição usada ou
---      outro fechamento cobrindo: continua como antes (não volta e não entra
---      na lista).
+--      dia'; na avulsa, o fim tem a mesma folga de 5 dias do agendamento no
+--      app — plano_vencido só a partir de data_fim + 5; no fixo, data_fim
+--      estrito); plano da aula pausado no dia ('Plano pausado nesse dia'); e,
+--      só para a avulsa (linha que era 'agendado' e não é de origem 'fixo'),
+--      cota semanal cheia ('Sem cota na semana': limite da regra do plano da
+--      aula para a área, 999 ou sem regra = livre; uso por _uso_semanal, como
+--      no agendamento). O fixo — linha criada pelo fechamento ou já gerada
+--      pelo job dos fixos (origem 'fixo') — não passa pela cota: é o horário
+--      contratado. As linhas são avaliadas uma a uma — primeiro as dos fixos,
+--      depois as avulsas em ordem de data_aula, horario — e cada remarcação
+--      conta na cota da próxima. A linha criada pelo fechamento é sempre
+--      apagada, e a gerada pelo job que não pode voltar também: as regras do
+--      dia (_fixo_valido / job) decidem de novo; se não pode voltar, a aluna
+--      entra na lista mesmo assim. A avulsa que não volta fica cancelada (em
+--      haver), sem ligação. Já começou, reposição usada ou outro fechamento
+--      cobrindo: continua como antes (não volta e não entra na lista).
 --   4. listar_fechamentos: cada item ganha 'aulas' (aulas distintas por
 --      aula_id + data_aula, como a prévia), para a prévia de um pendente na
 --      tela dizer "N alunas em M aulas" com o número certo. Pendente: da
@@ -202,14 +207,19 @@ GRANT EXECUTE ON FUNCTION public.aplicar_fechamento(bigint) TO authenticated;
 -- começou, que não foi usada numa reposição (reposicao_de_id) e que nenhum
 -- outro fechamento cobre (as demais ficam como estão, fora da lista). Cada
 -- candidata volta se a aluna está ativa, o plano da aula cobre a data (sem
--- plano, sem limite) e não está pausado no dia e, só se era 'agendado', ainda
--- há cota na semana: 'agendado' volta a agendado; a criada pelo fechamento é
--- apagada (o fixo volta a ser presumido). Uma a uma, fixos primeiro e depois
--- por data_aula, horario, para cada remarcação contar na cota da próxima. A
--- que não volta fica cancelada (em haver), sem ligação, e entra em
--- nao_remarcadas [{aluno_id, nome, data_aula, horario, atividade, motivo}]
--- (ordem data_aula, horario, nome). A que outro fechamento ainda cobre passa
--- a ser ligada a ele, para reabri-lo depois desfazer também.
+-- plano, sem limite; avulsa com a folga de 5 dias do app depois do fim) e
+-- não está pausado no dia e, só se é avulsa (era 'agendado' e origem não é
+-- 'fixo'), ainda há cota na semana. Fixo é a linha criada pelo fechamento
+-- ou a gerada pelo job (origem 'fixo'). Avulsa e fixo gerado que voltam:
+-- agendado (remarcadas). Criada pelo fechamento: sempre apagada (o fixo
+-- volta a ser presumido pelas regras do dia); conta em removidas só se
+-- voltou. Fixo gerado que não volta: apagado também. Uma a uma, fixos
+-- primeiro e depois as avulsas por data_aula, horario, para cada remarcação
+-- contar na cota da próxima. Avulsa que não volta fica cancelada (em
+-- haver), sem ligação. Quem não volta entra em nao_remarcadas [{aluno_id,
+-- nome, data_aula, horario, atividade, motivo}] (ordem data_aula, horario,
+-- nome). A que outro fechamento ainda cobre passa a ser ligada a ele, para
+-- reabri-lo depois desfazer também.
 CREATE OR REPLACE FUNCTION public.reabrir_fechamento(p_id bigint)
 RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER
@@ -248,9 +258,13 @@ BEGIN
 
   PERFORM set_config('iluminus.fechamento', 'on', true);
 
+  -- eh_fixo: a linha criada pelo fechamento (status_anterior nulo) ou a
+  -- gerada pelo job dos fixos (origem 'fixo', ligada como 'agendado').
   FOR r IN
     SELECT pr.id, pr.aluno_id, pr.aula_id, pr.data_aula, ag.horario, ag.atividade,
-           al.nome_completo, al.ativo, pr.id = ANY (v_canceladas) AS era_agendado
+           al.nome_completo, al.ativo,
+           pr.id = ANY (v_canceladas) AS era_agendado,
+           NOT (pr.id = ANY (v_canceladas)) OR pr.origem IS NOT DISTINCT FROM 'fixo' AS eh_fixo
       FROM public.presencas pr
       JOIN public.agenda ag ON ag.id = pr.aula_id
       JOIN public.alunos al ON al.id = pr.aluno_id
@@ -259,17 +273,22 @@ BEGIN
        AND (pr.data_aula + ag.horario) > v_agora
        AND NOT EXISTS (SELECT 1 FROM public.presencas x WHERE x.reposicao_de_id = pr.id)
        AND NOT public._aula_fechada(pr.aula_id, pr.data_aula)
-     ORDER BY pr.id = ANY (v_canceladas), pr.data_aula, ag.horario, pr.id
+     ORDER BY NOT (NOT (pr.id = ANY (v_canceladas)) OR pr.origem IS NOT DISTINCT FROM 'fixo'),
+              pr.data_aula, ag.horario, pr.id
   LOOP
     v_motivo := CASE
       WHEN r.ativo IS FALSE THEN 'Aluna inativa'
+      -- Avulsa: a mesma folga do agendamento no app (plano_vencido só a
+      -- partir de data_fim + 5). Fixo: data_fim estrito.
       WHEN EXISTS (SELECT 1 FROM public.planos_aluno pa
                     WHERE pa.id = public._plano_da_aula(r.aluno_id, r.aula_id)
-                      AND (pa.data_inicio > r.data_aula OR pa.data_fim < r.data_aula
-                           OR pa.encerrado_em < r.data_aula))
+                      AND (pa.data_inicio > r.data_aula
+                           OR pa.encerrado_em < r.data_aula
+                           OR CASE WHEN r.eh_fixo THEN pa.data_fim < r.data_aula
+                                   ELSE r.data_aula >= pa.data_fim + 5 END))
         THEN 'Plano não está ativo nesse dia'
       WHEN public._aula_em_pausa(r.aluno_id, r.aula_id, r.data_aula) THEN 'Plano pausado nesse dia'
-      WHEN r.era_agendado AND public._sem_cota_na_semana(r.aluno_id, r.aula_id, r.data_aula)
+      WHEN NOT r.eh_fixo AND public._sem_cota_na_semana(r.aluno_id, r.aula_id, r.data_aula)
         THEN 'Sem cota na semana'
     END;
 
@@ -281,15 +300,22 @@ BEGIN
                  'horario', left(r.horario::text, 5),
                  'atividade', r.atividade,
                  'motivo', v_motivo));
-    ELSIF r.era_agendado THEN
+    END IF;
+
+    IF NOT r.era_agendado OR (r.eh_fixo AND v_motivo IS NOT NULL) THEN
+      -- Linha do fixo apagada: as regras do dia (_fixo_valido / job)
+      -- decidem de novo. Só conta em removidas se a aula voltou.
+      DELETE FROM public.presencas WHERE id = r.id;
+      IF v_motivo IS NULL THEN
+        v_removidas := v_removidas + 1;
+      END IF;
+    ELSIF v_motivo IS NULL THEN
       UPDATE public.presencas
          SET status = 'agendado', cancelado_em = NULL, cancelado_motivo = NULL
        WHERE id = r.id;
       v_remarcadas := v_remarcadas + 1;
-    ELSE
-      DELETE FROM public.presencas WHERE id = r.id;
-      v_removidas := v_removidas + 1;
     END IF;
+    -- Avulsa com motivo: fica cancelada (em haver).
   END LOOP;
 
   INSERT INTO public.agenda_fechamento_presencas (fechamento_id, presenca_id, status_anterior)

@@ -9,10 +9,14 @@
 --   E1: _aula_ocorre = _aula_ocorre_base AND NOT _aula_fechada, e
 --       _aula_fechada = (_fechamento_da_aula IS NOT NULL), para todas as
 --       turmas do banco nos próximos 14 dias.
---   P1: reabrir não remarca nem apaga a aula em haver de quem teve o plano da
---       aula pausado depois do fechamento: a linha fica cancelada, sem
---       ligação, e não conta como remarcada/removida.
---   P2: o mesmo quando o fim do plano (data_fim) passou para antes da aula.
+--   P1: reabrir não remarca a aula de quem teve o plano da aula pausado
+--       depois do fechamento: a avulsa fica cancelada (em haver), sem
+--       ligação; a linha do fixo criada pelo fechamento é apagada (desde
+--       20261201120000: as regras do dia decidem o fixo de novo); nenhuma
+--       conta como remarcada/removida.
+--   P2: o mesmo quando o fim do plano (data_fim) passou para antes da aula
+--       (fixo: 1 dia antes; avulsa: 5 dias antes, fora da folga do app que
+--       20261201120000 passou a dar no reabrir).
 --   H1: fechamento criado agora não fecha a aula que começou há 30 min
 --       (_aula_fechada falso, _aula_ocorre verdadeiro, o gatilho deixa gravar
 --       'agendado'); a aula daqui a 2 h fica fechada (o gatilho recusa).
@@ -214,8 +218,8 @@ BEGIN
     IF (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'cancelado' THEN
       v_falhas := v_falhas || 'P1: agendado da aluna pausada voltou a agendado'::text;
     END IF;
-    IF (SELECT status FROM presencas WHERE id = v_id_a) IS DISTINCT FROM 'cancelado' THEN
-      v_falhas := v_falhas || 'P1: aula em haver do fixo da aluna pausada foi apagada'::text;
+    IF EXISTS (SELECT 1 FROM presencas WHERE id = v_id_a) THEN
+      v_falhas := v_falhas || 'P1: linha do fixo da aluna pausada não foi apagada'::text;
     END IF;
     IF EXISTS (SELECT 1 FROM agenda_fechamento_presencas WHERE presenca_id IN (v_id_a, v_id_b)) THEN
       v_falhas := v_falhas || 'P1: linha continua ligada a um fechamento'::text;
@@ -233,7 +237,8 @@ BEGIN
     v_f := (v_j->>'id')::bigint;
     SELECT id INTO v_id_a FROM presencas WHERE aluno_id = a_a AND aula_id = v_aula AND data_aula = v_seg;
     SELECT id INTO v_id_b FROM presencas WHERE aluno_id = a_b AND aula_id = v_aula AND data_aula = v_seg;
-    UPDATE planos_aluno SET data_fim = v_seg - 1 WHERE id IN (pa_a, pa_b);
+    UPDATE planos_aluno SET data_fim = v_seg - 1 WHERE id = pa_a;
+    UPDATE planos_aluno SET data_fim = v_seg - 5 WHERE id = pa_b;
     v_j := pg_temp.fa_como(c_admin, format('SELECT public.reabrir_fechamento(%s)', v_f));
     IF (v_j->>'remarcadas')::int IS DISTINCT FROM 0 OR (v_j->>'removidas')::int IS DISTINCT FROM 0 THEN
       v_falhas := v_falhas || ('P2: resposta diferente do esperado: ' || v_j::text);
@@ -241,8 +246,8 @@ BEGIN
     IF (SELECT status FROM presencas WHERE id = v_id_b) IS DISTINCT FROM 'cancelado' THEN
       v_falhas := v_falhas || 'P2: agendado depois do fim do plano voltou a agendado'::text;
     END IF;
-    IF (SELECT status FROM presencas WHERE id = v_id_a) IS DISTINCT FROM 'cancelado' THEN
-      v_falhas := v_falhas || 'P2: aula em haver do fixo depois do fim do plano foi apagada'::text;
+    IF EXISTS (SELECT 1 FROM presencas WHERE id = v_id_a) THEN
+      v_falhas := v_falhas || 'P2: linha do fixo depois do fim do plano não foi apagada'::text;
     END IF;
     IF EXISTS (SELECT 1 FROM agenda_fechamento_presencas WHERE presenca_id IN (v_id_a, v_id_b)) THEN
       v_falhas := v_falhas || 'P2: linha continua ligada a um fechamento'::text;

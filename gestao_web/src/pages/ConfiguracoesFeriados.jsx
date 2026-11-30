@@ -7,7 +7,7 @@ import Button from '../components/ui/Button';
 import Input from '../components/ui/Input';
 import Surface from '../components/ui/Surface';
 import { hojeBrasilia } from '../lib/utils';
-import { feriadosParaImportar, rotuloFechamento } from '../lib/fechamentoAgenda';
+import { feriadosParaImportar, plural, rotuloFechamento } from '../lib/fechamentoAgenda';
 import { useFechamentos } from './Agenda/hooks/useFechamentos';
 
 const msgErro = (err, padrao) => err?.message || padrao;
@@ -18,18 +18,21 @@ export default function ConfiguracoesFeriados() {
   const [buscando, setBuscando] = useState(false);
   // Cada item: { data, nome, previa: { alunas, aulas, ... }, marcado }
   const [itens, setItens] = useState(null);
-  const { fechamentos, isLoading, invalidar } = useFechamentos();
+  // Só busca com a lista de fechamentos carregada: sem ela, todo feriado
+  // pareceria novo e a importação duplicaria fechamentos.
+  const { fechamentos, isLoading, carregado, isError, invalidar } = useFechamentos();
   // Um segundo clique criaria os fechamentos duas vezes: o ref vale na hora,
   // o estado desabilita o botão na tela.
   const [gravando, setGravando] = useState(false);
   const gravandoRef = useRef(false);
 
   const buscar = async () => {
+    if (!carregado) return;
     setBuscando(true);
     setItens(null);
     try {
       const doAno = await feriadosService.buscarFeriadosNacionais(ano);
-      const novos = feriadosParaImportar(doAno, fechamentos, hojeBrasilia());
+      const novos = feriadosParaImportar(doAno, carregado ? fechamentos : null, hojeBrasilia());
       const comPrevia = await Promise.all(
         novos.map(async (f) => ({
           ...f,
@@ -68,12 +71,12 @@ export default function ConfiguracoesFeriados() {
         });
         criados += 1;
       }
-      showToast.success(`${criados} ${criados === 1 ? 'fechamento criado' : 'fechamentos criados'}.`);
+      showToast.success(`${plural(criados, 'fechamento criado', 'fechamentos criados')}.`);
       setItens(null);
     } catch (err) {
       console.error('[ConfiguracoesFeriados] criar:', err);
       showToast.error(
-        `${msgErro(err, 'Erro ao criar os fechamentos.')}${criados ? ` (${criados} já criados antes do erro.)` : ''}`,
+        `${msgErro(err, 'Erro ao criar os fechamentos.')}${criados ? ` (${plural(criados, 'já criado', 'já criados')} antes do erro.)` : ''}`,
       );
       // Quem já foi criado sai da lista; o resto segue para tentar de novo.
       const feitos = new Set(selecionados.slice(0, criados).map((f) => f.data));
@@ -130,12 +133,17 @@ export default function ConfiguracoesFeriados() {
               size="lg"
               onClick={buscar}
               loading={buscando}
-              disabled={gravando || isLoading}
+              disabled={gravando || !carregado}
               leftIcon={<DownloadCloud size={20} />}
             >
               {buscando ? 'Buscando...' : `Importar feriados de ${ano}`}
             </Button>
           </div>
+          {isError && (
+            <p className="text-sm font-bold text-destructive">
+              Não foi possível carregar os fechamentos existentes; a importação fica desligada até recarregar a página.
+            </p>
+          )}
         </div>
 
         {/* Coluna direita */}
@@ -170,7 +178,7 @@ export default function ConfiguracoesFeriados() {
                       <span className="font-bold text-foreground w-28">{dataBr(f.data)}</span>
                       <span className="flex-1 font-medium text-muted-foreground">{f.nome}</span>
                       <span className="text-xs font-bold text-foreground">
-                        {f.previa?.alunas ?? 0} {f.previa?.alunas === 1 ? 'aluna desmarcada' : 'alunas desmarcadas'}
+                        {plural(f.previa?.alunas, 'aluna desmarcada', 'alunas desmarcadas')}
                       </span>
                     </label>
                   </li>
@@ -197,6 +205,8 @@ export default function ConfiguracoesFeriados() {
         <h2 className="font-bold text-foreground mb-3">Fechamentos futuros</h2>
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Carregando...</p>
+        ) : isError ? (
+          <p className="text-sm text-destructive">Erro ao carregar os fechamentos.</p>
         ) : fechamentos.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nenhum fechamento futuro.</p>
         ) : (

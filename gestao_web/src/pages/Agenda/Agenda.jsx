@@ -169,7 +169,7 @@ const emptyStateEspaco = useMemo(() => {
   const hookAgendamento = useAgendamento(() => modais.agendamento.fechar(), fechamentos, { isAdmin, aulas });
   const hoje = hojeBrasilia();
   const fechamentosFuturos = fechamentos.filter((f) => f.data_fim >= hoje).length;
-  const hookLista =useListaPresenca(aulaParaLista, dataLista, modais.lista.isOpen);
+  const hookLista = useListaPresenca(aulaParaLista, dataLista, modais.lista.isOpen);
   const eventosCalendario = useEventosCalendario({ aulas, fechamentos, ...dadosMes, matriculasFixas: dadosIniciais.matriculasFixas, ...pageState });
 
   const mutations = useGradeMutations({

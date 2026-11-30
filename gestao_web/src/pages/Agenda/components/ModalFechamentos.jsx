@@ -6,7 +6,7 @@ import Button from '../../../components/ui/Button';
 import { showToast } from '../../../components/shared/showToast';
 import { fechamentoService } from '../../../services/fechamentoService';
 import { hojeBrasilia } from '../../../lib/utils';
-import { rotuloFechamento, validarFormFechamento } from '../../../lib/fechamentoAgenda';
+import { plural, rotuloFechamento, validarFormFechamento } from '../../../lib/fechamentoAgenda';
 import { useFechamentos } from '../hooks/useFechamentos';
 
 const FORM_VAZIO = { dataInicio: '', dataFim: '', soHoras: false, horaInicio: '', horaFim: '', motivo: '' };
@@ -38,7 +38,8 @@ function ListaLeads({ leads }) {
   return (
     <div className="mt-2 text-xs text-muted-foreground">
       <p className="font-bold">
-        {leads.length} {leads.length === 1 ? 'aula experimental' : 'aulas experimentais'} neste período (não serão mexidas):
+        {plural(leads.length, 'aula experimental', 'aulas experimentais')} neste período
+        ({leads.length === 1 ? 'não será mexida' : 'não serão mexidas'}):
       </p>
       <ul className="mt-1 space-y-0.5">
         {leads.map((l, i) => (
@@ -113,7 +114,7 @@ export default function ModalFechamentos({ onAlterado }) {
     if (erro) return showToast.error(erro);
     try {
       const r = await fechamentoService.criar({ ...periodoDoForm(form), motivo: form.motivo.trim() });
-      showToast.success(`Agenda fechada. ${(r?.canceladas ?? 0) + (r?.criadas ?? 0)} aulas desmarcadas.`);
+      showToast.success(`Agenda fechada. ${plural((r?.canceladas ?? 0) + (r?.criadas ?? 0), 'aula desmarcada', 'aulas desmarcadas')}.`);
       setForm(FORM_VAZIO);
       setPrevia(null);
       depois();
@@ -127,7 +128,7 @@ export default function ModalFechamentos({ onAlterado }) {
     if (!reabrindo) return;
     try {
       const r = await fechamentoService.reabrir(reabrindo.id);
-      showToast.success(`Agenda reaberta. ${r?.remarcadas ?? 0} aulas remarcadas.`);
+      showToast.success(`Agenda reaberta. ${plural(r?.remarcadas, 'aula remarcada', 'aulas remarcadas')}.`);
       setReabrindo(null);
       depois();
     } catch (err) {
@@ -177,8 +178,9 @@ export default function ModalFechamentos({ onAlterado }) {
         {previa && (
           <div className="rounded-2xl border border-border bg-muted/40 p-3 text-sm text-foreground">
             <p>
-              Vai desmarcar <strong>{previa.alunas}</strong> alunas em <strong>{previa.aulas}</strong> aulas.
-              Elas ficam com a aula em haver.
+              Vai desmarcar <strong>{plural(previa.alunas, 'aluna', 'alunas')}</strong> em{' '}
+              <strong>{plural(previa.aulas, 'aula', 'aulas')}</strong>.{' '}
+              {previa.alunas === 1 ? 'Ela fica' : 'Elas ficam'} com a aula em haver.
             </p>
             <ListaLeads leads={previa.leads} />
             <Button type="button" variant="primary" className="mt-3" loading={gravando} disabled={gravando} onClick={fechar}>
@@ -201,7 +203,9 @@ export default function ModalFechamentos({ onAlterado }) {
                 <div className="min-w-0">
                   <span className="block text-sm font-black">{rotuloFechamento(f)}</span>
                   <span className="block text-xs opacity-90">{f.motivo}</span>
-                  <span className="block text-xs opacity-90">{f.alunas} alunas · {f.desmarcacoes} desmarcações</span>
+                  <span className="block text-xs opacity-90">
+                    {plural(f.alunas, 'aluna', 'alunas')} · {plural(f.desmarcacoes, 'desmarcação', 'desmarcações')}
+                  </span>
                   <ListaLeads leads={f.leads} />
                 </div>
                 <Button type="button" variant="outline" size="sm" onClick={() => setReabrindo(f)}>
@@ -219,7 +223,7 @@ export default function ModalFechamentos({ onAlterado }) {
         onConfirm={reabrir}
         titulo="Reabrir agenda"
         mensagem={reabrindo
-          ? `Reabrir a agenda em ${rotuloFechamento(reabrindo)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas (menos as que já usaram a aula em reposição).`
+          ? `Reabrir a agenda em ${rotuloFechamento(reabrindo)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas (menos as que já usaram a aula em reposição e as que estão com o plano pausado ou fora do plano nessa data, que continuam com a aula em haver).`
           : ''}
         textoConfirmar="Reabrir"
         tipo="warning"

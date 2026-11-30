@@ -7,6 +7,8 @@ import {
   eventosDeFechamento,
   rotuloFechamento,
   validarFormFechamento,
+  plural,
+  textoAvisoFechamento,
 } from './fechamentoAgenda';
 
 const fech = (extra) => ({
@@ -63,6 +65,28 @@ describe('fechamentoDaAula', () => {
   it('fora do período não fecha', () => {
     expect(fechamentoDaAula(aula, '2026-12-08', [fech()])).toBeNull();
   });
+
+  // Aula que já tinha começado quando o fechamento foi criado não é fechada
+  // (igual ao banco: início da aula > criado_em).
+  it('fechamento criado depois do início da aula não fecha', () => {
+    const f = fech({ criado_em: new Date(2026, 11, 7, 18, 30).toISOString() });
+    expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBeNull();
+  });
+
+  it('fechamento criado antes do início da aula fecha', () => {
+    const f = fech({ criado_em: new Date(2026, 11, 7, 17, 59).toISOString() });
+    expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBe(f);
+  });
+
+  it('fechamento criado exatamente no início da aula não fecha', () => {
+    const f = fech({ criado_em: new Date(2026, 11, 7, 18, 0).toISOString() });
+    expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBeNull();
+  });
+
+  it('sem criado_em fecha (dados antigos)', () => {
+    const f = fech({ criado_em: undefined });
+    expect(fechamentoDaAula(aula, '2026-12-07', [f])).toBe(f);
+  });
 });
 
 describe('fechamentoDoDiaInteiro', () => {
@@ -91,6 +115,16 @@ describe('slotFechado', () => {
   it('dia inteiro fecha qualquer hora', () => {
     const d = fech();
     expect(slotFechado(new Date(2026, 11, 7, 9, 0), [d])).toBe(d);
+  });
+
+  it('horário antes de criado_em não fecha', () => {
+    const d = fech({ criado_em: new Date(2026, 11, 7, 10, 0).toISOString() });
+    expect(slotFechado(new Date(2026, 11, 7, 9, 0), [d])).toBeNull();
+  });
+
+  it('horário depois de criado_em fecha', () => {
+    const d = fech({ criado_em: new Date(2026, 11, 7, 10, 0).toISOString() });
+    expect(slotFechado(new Date(2026, 11, 7, 10, 30), [d])).toBe(d);
   });
 });
 
@@ -166,7 +200,69 @@ describe('validarFormFechamento', () => {
   });
 });
 
+describe('plural', () => {
+  it('singular com 1', () => {
+    expect(plural(1, 'aluna', 'alunas')).toBe('1 aluna');
+    expect(plural(1, 'desmarcação', 'desmarcações')).toBe('1 desmarcação');
+  });
+  it('plural com 0 e com mais de 1', () => {
+    expect(plural(0, 'aula', 'aulas')).toBe('0 aulas');
+    expect(plural(3, 'aula experimental', 'aulas experimentais')).toBe('3 aulas experimentais');
+  });
+  it('nulo conta como 0', () => {
+    expect(plural(undefined, 'aula', 'aulas')).toBe('0 aulas');
+  });
+});
+
+describe('textoAvisoFechamento', () => {
+  const aviso = (aulas) => ({
+    fechamento_id: 1,
+    motivo: 'Recesso',
+    data_inicio: '2026-12-05',
+    data_fim: '2026-12-06',
+    hora_inicio: null,
+    hora_fim: null,
+    aulas,
+  });
+
+  it('uma aula: singular', () => {
+    expect(textoAvisoFechamento(aviso([{ data_aula: '2026-12-05', horario: '18:00' }]))).toBe(
+      'O estúdio estará fechado 05/12 a 06/12 (Recesso). Sua aula de 05/12 ficou em haver.',
+    );
+  });
+
+  it('duas aulas no mesmo dia: a data aparece uma vez', () => {
+    const t = textoAvisoFechamento(
+      aviso([
+        { data_aula: '2026-12-05', horario: '08:00' },
+        { data_aula: '2026-12-05', horario: '18:00' },
+      ]),
+    );
+    expect(t).toBe('O estúdio estará fechado 05/12 a 06/12 (Recesso). Suas aulas de 05/12 ficaram em haver.');
+  });
+
+  it('dias diferentes: datas em ordem, sem repetir', () => {
+    const t = textoAvisoFechamento(
+      aviso([
+        { data_aula: '2026-12-05', horario: '08:00' },
+        { data_aula: '2026-12-05', horario: '18:00' },
+        { data_aula: '2026-12-06', horario: '09:00' },
+      ]),
+    );
+    expect(t).toBe('O estúdio estará fechado 05/12 a 06/12 (Recesso). Suas aulas de 05/12, 06/12 ficaram em haver.');
+  });
+
+  it('sem aulas: só o fechamento', () => {
+    expect(textoAvisoFechamento(aviso([]))).toBe('O estúdio estará fechado 05/12 a 06/12 (Recesso).');
+  });
+});
+
 describe('feriadosParaImportar', () => {
+  it('recusa quando os fechamentos ainda não carregaram (evita duplicar)', () => {
+    expect(() => feriadosParaImportar([{ data: '2026-12-25', nome: 'Natal' }], null, '2026-11-20')).toThrow();
+    expect(() => feriadosParaImportar([{ data: '2026-12-25', nome: 'Natal' }], undefined, '2026-11-20')).toThrow();
+  });
+
   const hoje = '2026-11-20';
   const api = [
     { data: '2026-11-02', nome: 'Finados' },

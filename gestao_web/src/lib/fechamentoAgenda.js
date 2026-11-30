@@ -21,6 +21,14 @@ function cobreData(f, data) {
 
 const temFaixa = (f) => f.hora_inicio != null && f.hora_fim != null;
 
+// Um fechamento só cobre o que começa depois de ser criado (igual ao banco:
+// data + horario > criado_em em Brasília): a aula que já tinha começado
+// continua valendo. Sem criado_em (dados antigos/testes), cobre.
+function criadoAntesDe(f, inicioLocal) {
+  if (!f.criado_em) return true;
+  return inicioLocal > new Date(f.criado_em);
+}
+
 // Entre vários fechamentos que cobrem a mesma aula, vale o de menor id (igual ao banco).
 function menorId(lista) {
   return lista.reduce((melhor, f) => (melhor === null || f.id < melhor.id ? f : melhor), null);
@@ -29,9 +37,11 @@ function menorId(lista) {
 export function fechamentoDaAula(aula, data, fechamentos) {
   const inicio = minutos(aula.horario);
   const fim = inicio + (aula.duracao_minutos ?? DURACAO_PADRAO_MIN);
+  const inicioLocal = dataLocal(data, String(aula.horario));
   return menorId(
     (fechamentos ?? []).filter((f) => {
       if (!cobreData(f, data)) return false;
+      if (!criadoAntesDe(f, inicioLocal)) return false;
       if (!temFaixa(f)) return true;
       return inicio < minutos(f.hora_fim) && fim > minutos(f.hora_inicio);
     }),
@@ -42,13 +52,15 @@ export function fechamentoDoDiaInteiro(data, fechamentos) {
   return menorId((fechamentos ?? []).filter((f) => !temFaixa(f) && cobreData(f, data)));
 }
 
-// Clique na grade: fecha se o dia está fechado inteiro ou se o horário cai na faixa [início, fim).
+// Clique na grade: fecha se o dia está fechado inteiro ou se o horário cai na
+// faixa [início, fim), e o horário clicado é depois de criado_em.
 export function slotFechado(inicio, fechamentos) {
   const data = dataStr(inicio);
   const min = inicio.getHours() * 60 + inicio.getMinutes();
   return menorId(
     (fechamentos ?? []).filter((f) => {
       if (!cobreData(f, data)) return false;
+      if (!criadoAntesDe(f, inicio)) return false;
       if (!temFaixa(f)) return true;
       return min >= minutos(f.hora_inicio) && min < minutos(f.hora_fim);
     }),
@@ -98,9 +110,31 @@ export function rotuloFechamento(f) {
   return temFaixa(f) ? `${datas} das ${hhmm(f.hora_inicio)} às ${hhmm(f.hora_fim)}` : datas;
 }
 
+// "1 aluna", "2 alunas", "0 aulas".
+export function plural(n, singular, pluralTexto) {
+  const qtd = n ?? 0;
+  return `${qtd} ${qtd === 1 ? singular : pluralTexto}`;
+}
+
+// Texto do aviso de fechamento no app da aluna; cada data aparece uma vez.
+export function textoAvisoFechamento(aviso) {
+  const aulas = aviso.aulas ?? [];
+  const datas = [...new Set(aulas.map((a) => a.data_aula))].sort().map(diaMes).join(', ');
+  const base = `O estúdio estará fechado ${rotuloFechamento(aviso)} (${aviso.motivo}).`;
+  if (!aulas.length) return base;
+  return aulas.length === 1
+    ? `${base} Sua aula de ${datas} ficou em haver.`
+    : `${base} Suas aulas de ${datas} ficaram em haver.`;
+}
+
 // Feriados da API que ainda valem importar: de hoje em diante e sem fechamento
-// de dia inteiro já cobrindo o dia.
+// de dia inteiro já cobrindo o dia. Sem a lista de fechamentos (ainda
+// carregando ou deu erro) não dá para saber o que já existe: recusa, para não
+// duplicar fechamentos.
 export function feriadosParaImportar(feriadosApi, fechamentos, hoje) {
+  if (!Array.isArray(fechamentos)) {
+    throw new Error('Os fechamentos existentes ainda não foram carregados.');
+  }
   return (feriadosApi ?? []).filter(
     (f) => f.data >= hoje && !fechamentoDoDiaInteiro(f.data, fechamentos),
   );

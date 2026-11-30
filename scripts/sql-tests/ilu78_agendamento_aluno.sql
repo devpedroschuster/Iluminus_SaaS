@@ -999,8 +999,11 @@ BEGIN
     RETURNING id INTO v_tmp;
     INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem, agendado_pelo_app)
     VALUES (a_a, v_tmp, v_hoje - 1, 'agendado', 'avulso', true) RETURNING id INTO v_id;
-    INSERT INTO agenda_fechamentos (data_inicio, data_fim, motivo, origem)
-    VALUES (v_hoje - 1, v_hoje - 1, '[TESTE ILU-78] Feriado novo', 'feriado');
+    -- Fechamento só cobre aula que começa depois de criado_em
+    -- (20261130120000); o feriado copiado tem criado_em no começo da véspera.
+    INSERT INTO agenda_fechamentos (data_inicio, data_fim, motivo, origem, criado_em)
+    VALUES (v_hoje - 1, v_hoje - 1, '[TESTE ILU-78] Feriado novo', 'feriado',
+            ((v_hoje - 2)::timestamp AT TIME ZONE 'America/Sao_Paulo'));
     INSERT INTO agenda (atividade, dia_semana, horario, eh_recorrente, data_especifica, ativa, modalidade_id, professor_id)
     VALUES ('[TESTE ILU-78] Desativada', v_dias[extract(isodow FROM v_hoje - 2)::int], '19:00', false, v_hoje - 2, false, v_md, v_prof)
     RETURNING id INTO v_tmp2;

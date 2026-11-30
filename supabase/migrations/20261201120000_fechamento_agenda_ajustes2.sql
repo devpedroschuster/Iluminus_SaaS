@@ -28,6 +28,10 @@
 --      fica cancelado (em haver), sem ligação. Já começou, reposição usada ou
 --      outro fechamento cobrindo: continua como antes (não volta e não entra
 --      na lista).
+--   4. listar_fechamentos: cada item ganha 'aulas' (aulas distintas por
+--      aula_id + data_aula, como a prévia), para a prévia de um pendente na
+--      tela dizer "N alunas em M aulas" com o número certo. Pendente: da
+--      prévia; aplicado: das ligações.
 --
 -- Plano: docs/superpowers/plans/2026-11-30-fechamento-agenda-ajustes.md (Task 1)
 -- Teste: scripts/sql-tests/fechamento_agenda_ajustes2.sql
@@ -303,5 +307,56 @@ BEGIN
     'removidas', v_removidas,
     'nao_remarcadas', (SELECT coalesce(jsonb_agg(e ORDER BY e->>'data_aula', e->>'horario', e->>'nome'), '[]'::jsonb)
                          FROM jsonb_array_elements(v_nao) AS e));
+END;
+$$;
+
+---------------------------------------------------------------------------
+-- 4. Lista com o número de aulas
+---------------------------------------------------------------------------
+-- listar_fechamentos de 20261127121000 com 'aulas' em cada item: aulas
+-- distintas (aula_id, data_aula), a mesma conta de _previa_fechamento.
+-- Pendente: da prévia (que já traz 'aulas'); aplicado: das ligações.
+-- CREATE OR REPLACE mantém dono e permissões (só authenticated, admin no
+-- corpo).
+CREATE OR REPLACE FUNCTION public.listar_fechamentos(p_desde date)
+RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Sem permissão.';
+  END IF;
+
+  RETURN (
+    SELECT coalesce(jsonb_agg(jsonb_build_object(
+             'id', f.id,
+             'data_inicio', f.data_inicio,
+             'data_fim', f.data_fim,
+             'hora_inicio', f.hora_inicio,
+             'hora_fim', f.hora_fim,
+             'motivo', f.motivo,
+             'origem', f.origem,
+             'aplicado_em', f.aplicado_em,
+             'desmarcacoes', (c.contagem->>'desmarcacoes')::int,
+             'alunas', (c.contagem->>'alunas')::int,
+             'aulas', (c.contagem->>'aulas')::int,
+             'leads', public._leads_fechamento(f.data_inicio, f.data_fim, f.hora_inicio, f.hora_fim))
+           ORDER BY f.data_inicio, f.id), '[]'::jsonb)
+      FROM public.agenda_fechamentos f
+     CROSS JOIN LATERAL (
+       SELECT CASE
+                WHEN f.aplicado_em IS NULL
+                  THEN public._previa_fechamento(f.data_inicio, f.data_fim, f.hora_inicio, f.hora_fim)
+                ELSE (SELECT jsonb_build_object('desmarcacoes', count(*),
+                                                'alunas', count(DISTINCT pr.aluno_id),
+                                                'aulas', count(DISTINCT (pr.aula_id, pr.data_aula)))
+                        FROM public.agenda_fechamento_presencas l
+                        JOIN public.presencas pr ON pr.id = l.presenca_id
+                       WHERE l.fechamento_id = f.id)
+              END AS contagem
+     ) c
+     WHERE f.data_fim >= coalesce(p_desde, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+  );
 END;
 $$;

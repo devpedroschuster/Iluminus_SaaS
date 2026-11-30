@@ -37,8 +37,10 @@ const fechamento = (extra) => ({
   hora_fim: null,
   motivo: 'Natal',
   aplicado_em: '2099-11-30T12:00:00Z',
+  // 2 alunas em 2 turmas, uma delas com as duas: 3 desmarcações, 2 aulas.
   alunas: 2,
   desmarcacoes: 3,
+  aulas: 2,
   leads: [],
   ...extra,
 });
@@ -73,7 +75,8 @@ describe('ModalFechamentos', () => {
 
     expect(await screen.findByText('Pendente')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Ver prévia e aplicar' }));
-    expect(screen.getByText(/Vai desmarcar/).textContent).toContain('2 alunas em 3 aulas');
+    // "aulas" vem de f.aulas (aulas distintas), não das desmarcações.
+    expect(screen.getByText(/Vai desmarcar/).textContent).toContain('2 alunas em 2 aulas');
     fireEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
 
     const confirmacao = screen.getByRole('dialog');
@@ -113,6 +116,36 @@ describe('ModalFechamentos', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Entendi' }));
     expect(screen.queryByText('Não voltaram a ficar marcadas:')).toBeNull();
+  });
+
+  it('reabrir pendente fala em remover, não em remarcar', async () => {
+    fechamentoService.listarComContagens.mockResolvedValue([fechamento({ aplicado_em: null })]);
+    fechamentoService.reabrir.mockResolvedValue({ remarcadas: 0, removidas: 0, nao_remarcadas: [] });
+    renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    const confirmacao = screen.getByRole('dialog');
+    expect(confirmacao.textContent).toContain(
+      'Remover o fechamento pendente de 24/12 a 25/12? Ninguém foi desmarcado ainda.',
+    );
+    expect(confirmacao.textContent).not.toContain('voltam a ficar marcadas');
+    await act(async () => {
+      fireEvent.click(within(confirmacao).getByRole('button', { name: 'Reabrir' }));
+    });
+
+    expect(fechamentoService.reabrir).toHaveBeenCalledWith(15);
+    expect(showToast.success).toHaveBeenCalledWith('Fechamento pendente removido.');
+    expect(screen.queryByText('Não voltaram a ficar marcadas:')).toBeNull();
+  });
+
+  it('reabrir aplicado mantém o texto de remarcar', async () => {
+    fechamentoService.listarComContagens.mockResolvedValue([fechamento()]);
+    renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Reabrir' }));
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'Reabrir a agenda em 24/12 a 25/12? As alunas desmarcadas por este fechamento voltam a ficar marcadas',
+    );
   });
 
   it('prévia atrasada após limpar', async () => {

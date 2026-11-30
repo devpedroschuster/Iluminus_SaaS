@@ -22,6 +22,9 @@
 --   Q4: plano pausado no dia -> 'Plano pausado nesse dia' (também para a
 --       linha do fixo); data_fim do plano antes do dia -> 'Plano não está
 --       ativo nesse dia' (prioridade sobre a pausa).
+--   L1: listar_fechamentos traz 'aulas' (aulas distintas): pendente que
+--       cobre uma turma com 2 alunas -> aulas 1, desmarcacoes 2, alunas 2;
+--       depois de aplicado (contagem pelas ligações), os mesmos números.
 --
 -- Dados [TESTE FECH2], e-mails teste-fech2-*@iluminus.test; SEMPRE termina
 -- em RAISE EXCEPTION, então tudo é desfeito. Cada caso roda num sub-bloco que
@@ -436,6 +439,34 @@ BEGIN
     RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
   EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
   WHEN OTHERS THEN v_falhas := v_falhas || ('Q4: ' || SQLERRM);
+  END;
+
+  ---------------------------------------------------------------- L: lista com aulas
+  -- L1: A (fixo) e B (avulsa) na mesma turma; fechamento pendente.
+  v_total := v_total + 1;
+  BEGIN
+    INSERT INTO agenda_fixa (aluno_id, aula_id) VALUES (a_a, v_aula);
+    INSERT INTO presencas (aluno_id, aula_id, data_aula, status, origem) VALUES (a_b, v_aula, v_seg, 'agendado', 'avulso');
+    INSERT INTO agenda_fechamentos (data_inicio, data_fim, hora_inicio, hora_fim, motivo)
+    VALUES (v_seg, v_seg, '05:17', '05:18', 'L1 [TESTE FECH2]') RETURNING id INTO v_f;
+
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.listar_fechamentos(%L)', v_seg));
+    SELECT e INTO v_e FROM jsonb_array_elements(v_j) e WHERE (e->>'id')::bigint = v_f;
+    IF v_e IS NULL OR (v_e->>'aulas')::int IS DISTINCT FROM 1 OR (v_e->>'desmarcacoes')::int IS DISTINCT FROM 2
+       OR (v_e->>'alunas')::int IS DISTINCT FROM 2 OR v_e->>'aplicado_em' IS NOT NULL THEN
+      v_falhas := v_falhas || ('L1: pendente diferente do esperado: ' || coalesce(v_e::text, 'não listado'));
+    END IF;
+
+    PERFORM pg_temp.f2_como(c_admin, format('SELECT public.aplicar_fechamento(%s)', v_f));
+    v_j := pg_temp.f2_como(c_admin, format('SELECT public.listar_fechamentos(%L)', v_seg));
+    SELECT e INTO v_e FROM jsonb_array_elements(v_j) e WHERE (e->>'id')::bigint = v_f;
+    IF v_e IS NULL OR (v_e->>'aulas')::int IS DISTINCT FROM 1 OR (v_e->>'desmarcacoes')::int IS DISTINCT FROM 2
+       OR (v_e->>'alunas')::int IS DISTINCT FROM 2 OR v_e->>'aplicado_em' IS NULL THEN
+      v_falhas := v_falhas || ('L1: aplicado diferente do esperado: ' || coalesce(v_e::text, 'não listado'));
+    END IF;
+    RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';
+  EXCEPTION WHEN SQLSTATE 'TR001' THEN NULL;
+  WHEN OTHERS THEN v_falhas := v_falhas || ('L1: ' || SQLERRM);
   END;
 
   ---------------------------------------------------------------- resultado

@@ -86,6 +86,14 @@ function ListaNaoRemarcadas({ itens, onEntendi }) {
   );
 }
 
+// Pendente: ainda não desmarcou ninguém (aplicado_em nulo).
+const pendente = (f) => f.aplicado_em == null;
+
+const mensagemReabrir = (f) =>
+  pendente(f)
+    ? `Remover o fechamento pendente de ${rotuloFechamento(f)}? Ninguém foi desmarcado ainda.`
+    : `Reabrir a agenda em ${rotuloFechamento(f)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas (menos as que já usaram a aula em reposição e as que estão com o plano pausado ou fora do plano nessa data, que continuam com a aula em haver).`;
+
 const mensagemAplicar = (f) =>
   `Aplicar o fechamento de ${rotuloFechamento(f)}? ${plural(f.alunas, 'aluna', 'alunas')} ${
     f.alunas === 1 ? 'será desmarcada e fica' : 'serão desmarcadas e ficam'
@@ -186,7 +194,9 @@ export default function ModalFechamentos({ onAlterado }) {
     if (!reabrindo) return;
     try {
       const r = await fechamentoService.reabrir(reabrindo.id);
-      showToast.success(`Agenda reaberta. ${plural(r?.remarcadas, 'aula remarcada', 'aulas remarcadas')}.`);
+      showToast.success(pendente(reabrindo)
+        ? 'Fechamento pendente removido.'
+        : `Agenda reaberta. ${plural(r?.remarcadas, 'aula remarcada', 'aulas remarcadas')}.`);
       setNaoRemarcadas(r?.nao_remarcadas ?? []);
       setReabrindo(null);
       depois();
@@ -274,22 +284,22 @@ export default function ModalFechamentos({ onAlterado }) {
         ) : (
           <ul className="space-y-2">
             {fechamentos.map((f) => {
-              const pendente = f.aplicado_em == null;
-              const comPrevia = pendente && previaPendenteId === f.id;
+              const ehPendente = pendente(f);
+              const comPrevia = ehPendente && previaPendenteId === f.id;
               return (
                 <li key={f.id} className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-destructive">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2 text-sm font-black">
                         {rotuloFechamento(f)}
-                        {pendente && (
+                        {ehPendente && (
                           <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-warning">
                             Pendente
                           </span>
                         )}
                       </span>
                       <span className="block text-xs opacity-90">{f.motivo}</span>
-                      {pendente ? (
+                      {ehPendente ? (
                         <span className="block text-xs opacity-90">Ainda não desmarcou ninguém.</span>
                       ) : (
                         <span className="block text-xs opacity-90">
@@ -299,7 +309,7 @@ export default function ModalFechamentos({ onAlterado }) {
                       {!comPrevia && <ListaLeads leads={f.leads} />}
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-2">
-                      {pendente && !comPrevia && (
+                      {ehPendente && !comPrevia && (
                         <Button type="button" variant="outline" size="sm" onClick={() => setPreviaPendenteId(f.id)}>
                           Ver prévia e aplicar
                         </Button>
@@ -311,7 +321,7 @@ export default function ModalFechamentos({ onAlterado }) {
                   </div>
                   {comPrevia && (
                     <div className="mt-3 rounded-2xl border border-border bg-card p-3 text-sm text-foreground">
-                      <TextoPrevia alunas={f.alunas} aulas={f.desmarcacoes} leads={f.leads} />
+                      <TextoPrevia alunas={f.alunas} aulas={f.aulas} leads={f.leads} />
                       <div className="mt-3 flex flex-wrap gap-2">
                         <Button type="button" variant="primary" size="sm" loading={gravando} onClick={() => setAplicando(f)}>
                           <CalendarX2 size={16} /> Aplicar
@@ -334,9 +344,7 @@ export default function ModalFechamentos({ onAlterado }) {
         onClose={() => setReabrindo(null)}
         onConfirm={reabrir}
         titulo="Reabrir agenda"
-        mensagem={reabrindo
-          ? `Reabrir a agenda em ${rotuloFechamento(reabrindo)}? As alunas desmarcadas por este fechamento voltam a ficar marcadas (menos as que já usaram a aula em reposição e as que estão com o plano pausado ou fora do plano nessa data, que continuam com a aula em haver).`
-          : ''}
+        mensagem={reabrindo ? mensagemReabrir(reabrindo) : ''}
         textoConfirmar="Reabrir"
         tipo="warning"
         loading={gravando}

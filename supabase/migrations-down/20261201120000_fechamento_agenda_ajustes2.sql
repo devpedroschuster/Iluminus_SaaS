@@ -2,12 +2,13 @@
 --
 -- Derruba aplicar_fechamento e _sem_cota_na_semana e volta
 -- _aplicar_fechamento à definição de 20261127121000 (aviso conta todas as
--- ligações do fechamento) e reabrir_fechamento à de 20261130120000 (sem
--- aluna ativa, sem cota, sem nao_remarcadas). CREATE OR REPLACE mantém dono
--- e permissões. Não mexe em dados.
+-- ligações do fechamento), reabrir_fechamento à de 20261130120000 (sem
+-- aluna ativa, sem cota, sem nao_remarcadas) e listar_fechamentos à de
+-- 20261127121000 (sem 'aulas'). CREATE OR REPLACE mantém dono e permissões.
+-- Não mexe em dados.
 --
--- Antes de rodar: a tela que chama aplicar_fechamento / lê nao_remarcadas
--- precisa ter voltado também (rollback do frontend na Vercel).
+-- Antes de rodar: a tela que chama aplicar_fechamento / lê nao_remarcadas /
+-- lê 'aulas' da lista precisa ter voltado também (rollback do frontend na Vercel).
 --
 -- Rodar só manualmente, com confirmação (ver supabase/migrations-down/README.md).
 
@@ -170,6 +171,47 @@ BEGIN
 
   PERFORM set_config('iluminus.fechamento', coalesce(v_config, ''), true);
   RETURN jsonb_build_object('remarcadas', v_remarcadas, 'removidas', v_removidas);
+END;
+$$;
+
+-- listar_fechamentos de 20261127121000 (igual, letra por letra).
+CREATE OR REPLACE FUNCTION public.listar_fechamentos(p_desde date)
+RETURNS jsonb
+LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF NOT public.is_admin() THEN
+    RAISE EXCEPTION 'Sem permissão.';
+  END IF;
+
+  RETURN (
+    SELECT coalesce(jsonb_agg(jsonb_build_object(
+             'id', f.id,
+             'data_inicio', f.data_inicio,
+             'data_fim', f.data_fim,
+             'hora_inicio', f.hora_inicio,
+             'hora_fim', f.hora_fim,
+             'motivo', f.motivo,
+             'origem', f.origem,
+             'aplicado_em', f.aplicado_em,
+             'desmarcacoes', (c.contagem->>'desmarcacoes')::int,
+             'alunas', (c.contagem->>'alunas')::int,
+             'leads', public._leads_fechamento(f.data_inicio, f.data_fim, f.hora_inicio, f.hora_fim))
+           ORDER BY f.data_inicio, f.id), '[]'::jsonb)
+      FROM public.agenda_fechamentos f
+     CROSS JOIN LATERAL (
+       SELECT CASE
+                WHEN f.aplicado_em IS NULL
+                  THEN public._previa_fechamento(f.data_inicio, f.data_fim, f.hora_inicio, f.hora_fim)
+                ELSE (SELECT jsonb_build_object('desmarcacoes', count(*), 'alunas', count(DISTINCT pr.aluno_id))
+                        FROM public.agenda_fechamento_presencas l
+                        JOIN public.presencas pr ON pr.id = l.presenca_id
+                       WHERE l.fechamento_id = f.id)
+              END AS contagem
+     ) c
+     WHERE f.data_fim >= coalesce(p_desde, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+  );
 END;
 $$;
 

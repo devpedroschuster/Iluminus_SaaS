@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 import {
   buildPresencasIndex, buildFixosIndex, buildLeadsIndex,
-  expandirRecorrencia, expandirEventoUnico, gerarEventosFeriados
+  expandirRecorrencia, expandirEventoUnico
 } from '../../../utils/calendarioParser';
+import { eventosDeFechamento } from '../../../lib/fechamentoAgenda';
 
-export function useEventosCalendario({ aulas, feriados, presencasCalendario, matriculasFixas, leadsCalendario, filtroProf, filtroEspaco, currentDate, currentView }) {
+export function useEventosCalendario({ aulas, fechamentos, presencasCalendario, matriculasFixas, leadsCalendario, filtroProf, filtroEspaco, currentDate, currentView }) {
 
   const indexes = useMemo(() => {
     const { map: presencasMap, canceladosMap } = buildPresencasIndex(presencasCalendario || []);
@@ -16,10 +17,6 @@ export function useEventosCalendario({ aulas, feriados, presencasCalendario, mat
       leadsMap: buildLeadsIndex(leadsCalendario || [])
     };
   }, [presencasCalendario, matriculasFixas, leadsCalendario]);
-
-  const eventosFeriados = useMemo(() => {
-    return gerarEventosFeriados(feriados || []);
-  }, [feriados]);
 
   const aulasFiltradas = useMemo(() => {
     if (!aulas) return [];
@@ -47,20 +44,26 @@ export function useEventosCalendario({ aulas, feriados, presencasCalendario, mat
     }
   }, [currentDate, currentView]);
 
-  return useMemo(() => {
-    if (!aulasFiltradas.length) return eventosFeriados;
+  // Só os dias visíveis: um fechamento longo (férias) não vira centenas de eventos.
+  const eventosFechamentos = useMemo(
+    () => eventosDeFechamento(fechamentos || [], limitesVisiveis.inicio, limitesVisiveis.fim),
+    [fechamentos, limitesVisiveis]
+  );
 
-    const eventosGerados = [...eventosFeriados];
+  return useMemo(() => {
+    if (!aulasFiltradas.length) return eventosFechamentos;
+
+    const eventosGerados = [...eventosFechamentos];
     const { inicio, fim } = limitesVisiveis;
 
     aulasFiltradas.forEach(aula => {
       if (aula.eh_recorrente) {
-        eventosGerados.push(...expandirRecorrencia(aula, inicio, fim, feriados, indexes));
+        eventosGerados.push(...expandirRecorrencia(aula, inicio, fim, fechamentos, indexes));
       } else if (aula.data_especifica) {
-        eventosGerados.push(...expandirEventoUnico(aula, feriados, indexes));
+        eventosGerados.push(...expandirEventoUnico(aula, fechamentos, indexes));
       }
     });
 
     return eventosGerados;
-  }, [aulasFiltradas, limitesVisiveis, eventosFeriados, feriados, indexes]);
+  }, [aulasFiltradas, limitesVisiveis, eventosFechamentos, fechamentos, indexes]);
 }

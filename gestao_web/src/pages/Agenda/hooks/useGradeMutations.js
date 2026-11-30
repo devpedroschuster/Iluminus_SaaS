@@ -11,7 +11,7 @@ export function useGradeMutations({ onSuccess }) {
 
   const invalidarCacheAgenda = () => {
     queryClient.invalidateQueries({ queryKey: ['agenda'] });
-    queryClient.invalidateQueries({ queryKey: ['feriados'] });
+    queryClient.invalidateQueries({ queryKey: ['fechamentos'] });
     queryClient.invalidateQueries({ queryKey: ['presencas-calendario'] });
   };
 

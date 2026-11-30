@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isFeriado, buildFixosIndex, expandirRecorrencia } from './calendarioParser';
+import { buildFixosIndex, expandirRecorrencia, expandirEventoUnico } from './calendarioParser';
 
 // ILU-114: o fixo some da grade nas datas da pausa (inclusive pausas já
 // encerradas, para o histórico da semana passada não mostrar quem não veio) e
@@ -65,24 +65,29 @@ describe('expandirRecorrencia com o período do plano', () => {
   });
 });
 
-describe('isFeriado', () => {
-  it('retorna o feriado quando a data bate e bloqueia_agenda é true', () => {
-    const feriados = [{ data: '2026-12-25', bloqueia_agenda: true, descricao: 'Natal' }];
-    expect(isFeriado('2026-12-25', feriados)).toEqual(feriados[0]);
+// Fechamento da agenda: dia inteiro ou faixa de horas some com a ocorrência.
+describe('expandirRecorrencia com fechamentos', () => {
+  const idx = { fixasMap: {}, presencasMap: {}, canceladosMap: {}, leadsMap: {} };
+  const aula18 = { id: 1, atividade: 'Ballet', dia_semana: 'segunda-feira', horario: '18:00', duracao_minutos: 60 };
+  const aula20 = { id: 2, atividade: 'Jazz', dia_semana: 'segunda-feira', horario: '20:00', duracao_minutos: 60 };
+  const dia = new Date('2026-11-16T12:00:00');
+
+  it('fechamento de dia inteiro remove a ocorrência', () => {
+    const f = [{ id: 1, data_inicio: '2026-11-16', data_fim: '2026-11-16', hora_inicio: null, hora_fim: null }];
+    expect(expandirRecorrencia(aula18, dia, dia, f, idx)).toEqual([]);
   });
 
-  it('retorna undefined quando a data não bate com nenhum feriado', () => {
-    const feriados = [{ data: '2026-12-25', bloqueia_agenda: true }];
-    expect(isFeriado('2026-01-01', feriados)).toBeUndefined();
+  it('faixa 18:30-19:00 remove a aula das 18:00 e mantém a das 20:00', () => {
+    const f = [{ id: 1, data_inicio: '2026-11-16', data_fim: '2026-11-16', hora_inicio: '18:30', hora_fim: '19:00' }];
+    expect(expandirRecorrencia(aula18, dia, dia, f, idx)).toEqual([]);
+    expect(expandirRecorrencia(aula20, dia, dia, f, idx)).toHaveLength(1);
   });
+});
 
-  it('retorna undefined quando bloqueia_agenda é false', () => {
-    const feriados = [{ data: '2026-12-25', bloqueia_agenda: false }];
-    expect(isFeriado('2026-12-25', feriados)).toBeUndefined();
-  });
-
-  it('retorna undefined quando feriados é null ou undefined', () => {
-    expect(isFeriado('2026-12-25', null)).toBeUndefined();
-    expect(isFeriado('2026-12-25', undefined)).toBeUndefined();
+describe('expandirEventoUnico com fechamentos', () => {
+  it('evento único em dia fechado some', () => {
+    const aula = { id: 3, atividade: 'Workshop', data_especifica: '2026-11-16', horario: '10:00', duracao_minutos: 60 };
+    const f = [{ id: 1, data_inicio: '2026-11-16', data_fim: '2026-11-16', hora_inicio: null, hora_fim: null }];
+    expect(expandirEventoUnico(aula, f, { fixasMap: {} })).toEqual([]);
   });
 });

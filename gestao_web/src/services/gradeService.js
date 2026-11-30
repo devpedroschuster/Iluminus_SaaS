@@ -148,32 +148,6 @@ export const gradeService = {
     return true;
   },
 
-  async listarFeriados() {
-    // ILU-19: hojeBrasilia() em vez de UTC.
-    const { data, error } = await supabase
-      .from('feriados')
-      .select('*')
-      .gte('data', hojeBrasilia())
-      .order('data', { ascending: true });
-    if (error) throw error;
-    return data;
-  },
-
-  async cadastrarFeriado(dados) {
-    const { error } = await supabase.from('feriados').insert([dados]);
-    if (error) throw error;
-
-    if (dados.bloqueia_agenda) {
-      const inicioDia = `${dados.data}T00:00:00`;
-      const fimDia    = `${dados.data}T23:59:59`;
-      await supabase
-        .from('presencas')
-        .delete()
-        .gte('data_checkin', inicioDia)
-        .lte('data_checkin', fimDia);
-    }
-  },
-
   async listarMatriculasFixas(aulasIds = null) {
   let query = supabase
     .from('agenda_fixa')

@@ -132,7 +132,9 @@ export function AuthProvider({ children }) {
         setSessao(null);
         setLoading(false);
         signOutEmVooRef.current = geracaoRef.current;
-        supabase.auth.signOut().catch(() => {});
+        // ILU-101: global de propósito — conta desativada/sem perfil sai de
+        // todos os aparelhos (o "Sair" do usuário é local, ver lib/sair.js).
+        supabase.auth.signOut({ scope: 'global' }).catch(() => {});
         return acesso;
       } catch (error) {
         console.error('Erro fatal ao carregar perfil:', error);

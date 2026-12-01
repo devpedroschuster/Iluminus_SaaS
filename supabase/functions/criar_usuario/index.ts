@@ -28,6 +28,23 @@ function gerarSenhaTemporaria(length = 12): string {
   return Array.from(array, (byte) => chars[byte % chars.length]).join('');
 }
 
+// ILU-90: a Admin API responde 500 genérico ("Error updating user") ao
+// trocar para um e-mail que já é de outro login — por isso a checagem vem
+// antes, percorrendo os logins (mesma abordagem de gerenciar-acesso-professor).
+// deno-lint-ignore no-explicit-any
+async function emailEmUsoPorOutroLogin(admin: any, email: string, authIdProprio: string): Promise<boolean> {
+  const porPagina = 1000;
+  for (let pagina = 1; ; pagina++) {
+    const { data, error } = await admin.auth.admin.listUsers({ page: pagina, perPage: porPagina });
+    if (error) throw error;
+    const usuarios = data?.users ?? [];
+    if (usuarios.some((u: { id: string; email?: string }) => u.id !== authIdProprio && (u.email ?? '').toLowerCase() === email)) {
+      return true;
+    }
+    if (usuarios.length < porPagina) return false;
+  }
+}
+
 serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -178,6 +195,81 @@ serve(async (req: Request) => {
       if (marcarErr) throw marcarErr;
 
       return resp({ email: atualizado.user.email, senha_temporaria: senhaTemporaria });
+    }
+
+    // ── ILU-90: TROCAR O E-MAIL DE ALUNO QUE JÁ TEM ACESSO ───────────────
+    // Editar só `alunos.email` deixava o login (auth.users.email) no e-mail
+    // antigo: o aluno via no portal um e-mail que não era o de entrada e a
+    // recuperação de senha ia para o endereço velho. Aqui o login muda
+    // primeiro (Admin API, já confirmado) e só então o cadastro; se o
+    // cadastro falhar, o login volta para o e-mail anterior.
+    if (acao === 'trocar_email') {
+      if (aluno_id == null) return resp({ error: 'aluno_id é obrigatório' }, 400);
+      const emailNovo = String(email ?? '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNovo)) {
+        return resp({ error: 'Informe um e-mail válido.' }, 400);
+      }
+
+      const { data: aluno, error: alunoErr } = await admin
+        .from('alunos')
+        .select('id, email, auth_id, role')
+        .eq('id', aluno_id)
+        .maybeSingle();
+      if (alunoErr) throw alunoErr;
+      if (!aluno) return resp({ error: 'Aluno não encontrado.' }, 404);
+      if (aluno.role !== 'aluno') return resp({ error: MSG_NAO_ALUNO }, 400);
+      if (!aluno.auth_id) {
+        return resp({ error: 'Este aluno ainda não tem acesso ao app. Salve o e-mail pelo cadastro.' }, 400);
+      }
+
+      const { data: outroAluno, error: outroErr } = await admin
+        .from('alunos')
+        .select('id')
+        .eq('email', emailNovo)
+        .neq('id', aluno.id)
+        .maybeSingle();
+      if (outroErr) throw outroErr;
+      if (outroAluno) return resp({ error: 'Este e-mail já está cadastrado para outro aluno.' }, 409);
+
+      const { data: loginAtual, error: loginErr } = await admin.auth.admin.getUserById(aluno.auth_id);
+      if (loginErr) throw loginErr;
+      const emailAnterior = loginAtual.user.email ?? null;
+
+      if (emailAnterior !== emailNovo) {
+        if (await emailEmUsoPorOutroLogin(admin, emailNovo, aluno.auth_id)) {
+          return resp({ error: 'Este e-mail já é usado por outro acesso (aluno ou professor).' }, 409);
+        }
+        const { error: trocaErr } = await admin.auth.admin.updateUserById(aluno.auth_id, {
+          email: emailNovo,
+          email_confirm: true,
+        });
+        if (trocaErr) {
+          if (trocaErr.code === 'email_exists' || /already (been )?registered|already exists/i.test(trocaErr.message)) {
+            return resp({ error: 'Este e-mail já é usado por outro acesso (aluno ou professor).' }, 409);
+          }
+          throw trocaErr;
+        }
+      }
+
+      const { error: cadErr } = await admin
+        .from('alunos')
+        .update({ email: emailNovo })
+        .eq('id', aluno.id);
+      if (cadErr) {
+        if (emailAnterior && emailAnterior !== emailNovo) {
+          const { error: voltaErr } = await admin.auth.admin.updateUserById(aluno.auth_id, {
+            email: emailAnterior,
+            email_confirm: true,
+          });
+          if (voltaErr) console.error('[criar_usuario] desfazer troca de e-mail:', voltaErr.message);
+        }
+        if (cadErr.code === '23505') {
+          return resp({ error: 'Este e-mail já está cadastrado para outro aluno.' }, 409);
+        }
+        throw cadErr;
+      }
+
+      return resp({ email: emailNovo });
     }
 
     if (acao !== undefined) return resp({ error: `Ação desconhecida: ${acao}` }, 400);

@@ -62,10 +62,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Versão fixa (ILU-115): com `latest`, uma CLI nova quebrou este check
+      # por mudança de config/flags, não por drift. Fixar também segura o
+      # formato do diff, do qual o filtro filter-function-diff-noise.awk
+      # depende. Para atualizar, subir a versão num PR próprio e conferir que
+      # o job continua comparando (e não só saindo com erro de ferramenta).
       - name: Setup Supabase CLI
         uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
 
       - name: Check schema drift against staging
         if: ${{ env.STAGING_DB_URL != '' }}

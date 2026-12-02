@@ -14,7 +14,7 @@ RAW_DIFF="$(mktemp)"
 DIFF_OUTPUT="$(mktemp)"
 trap 'rm -f "$RAW_DIFF" "$DIFF_OUTPUT"' EXIT
 
-supabase db diff --db-url "$STAGING_DB_URL" --schema public > "$RAW_DIFF"
+supabase db diff --remote="$STAGING_DB_URL" --schema public > "$RAW_DIFF"
 
 # A CLI sempre reemite "create extension pg_net" mesmo quando staging já
 # tem a extension instalada na mesma versão (comportamento conhecido do

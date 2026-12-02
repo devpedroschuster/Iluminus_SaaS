@@ -3,8 +3,8 @@
 -- Removidos: as tabelas legadas vazias agendas, inscricoes, excecoes_agenda,
 -- perfis e presencas_novo; a coluna alunos.modalidades_selecionadas_old; e as
 -- funções sem chamador realizar_agendamento e matricular_aluno (ambas
--- executáveis por anon). A presencas_old fica (tem dados que não existem em
--- outro lugar).
+-- executáveis por anon). A presencas_old e a espacos ficaram de fora e
+-- saíram depois, na ILU-103 (ver ilu103_presencas_old_espacos_removidas.sql).
 --
 -- O que garante:
 --   1. nenhuma das cinco tabelas existe;
@@ -14,8 +14,7 @@
 --      em alunos_modalidades);
 --   3. nenhuma realizar_agendamento / matricular_aluno existe;
 --   4. nenhuma função, view ou política do schema public cita o que saiu;
---   5. o que fica está intacto: presencas_old e espacos existem; o id de
---      presencas continua identity na sequência presencas_novo_id_seq (que
+--   5. o que fica está intacto: o id de presencas continua identity na sequência presencas_novo_id_seq (que
 --      apesar do nome é dela); fn_set_updated_at continua no trigger de
 --      presencas.
 --
@@ -74,12 +73,6 @@ BEGIN
   END IF;
 
   -- 5. o que fica está intacto
-  IF to_regclass('public.presencas_old') IS NULL THEN
-    v_falhas := v_falhas || '5: presencas_old sumiu'::text;
-  END IF;
-  IF to_regclass('public.espacos') IS NULL THEN
-    v_falhas := v_falhas || '5: espacos sumiu'::text;
-  END IF;
   IF pg_get_serial_sequence('public.presencas', 'id') IS DISTINCT FROM 'public.presencas_novo_id_seq'
      OR (SELECT attidentity FROM pg_attribute WHERE attrelid = 'public.presencas'::regclass AND attname = 'id') <> 'a' THEN
     v_falhas := v_falhas || ('5: id de presencas mudou (' || coalesce(pg_get_serial_sequence('public.presencas', 'id'), 'sem sequência') || ')');

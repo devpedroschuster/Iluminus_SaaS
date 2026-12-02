@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase';
 import { planosService } from './planosService';
 
 const novoPlano = {
-  nome: 'Plano Teste', preco: '150', frequencia_semanal: '3', duracao_meses: '1', regras_acesso: [],
+  nome: 'Plano Teste', preco: '150', frequencia_semanal: '3', duracao_meses: '1', regras_acesso: [{ modalidade: 'Dança', limite: 3 }],
 };
 
 describe('planosService.salvar — frequencia_semanal (ILU-68)', () => {

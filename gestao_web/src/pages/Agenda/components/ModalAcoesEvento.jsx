@@ -2,10 +2,11 @@ import React from 'react';
 import { format } from 'date-fns';
 import {
   UserPlus, Users, Edit2, Ban, Trash2,
-  Clock, MapPin, Dumbbell, Music, User, Hash
+  Clock, MapPin, Dumbbell, Music, User, Hash, AlertTriangle
 } from 'lucide-react';
 import { PALETA_CORES } from '../../../lib/constants';
 import Button from '../../../components/ui/Button';
+import { avisoSemModalidade } from '../../../lib/avisosAula';
 
 // ─── Ficha de informações somente-leitura (professor) ──────────────────────
 function DetalheAula({ evento }) {
@@ -47,6 +48,8 @@ export default function ModalAcoesEvento({
   if (!evento) return null;
 
   const corTema = PALETA_CORES.find(c => c.id === (evento.dadosOriginais.cor || 'laranja')) || PALETA_CORES[0];
+  // ILU-87: aula sem modalidade fica invisível na Área do Aluno.
+  const aviso = isAdmin ? avisoSemModalidade(evento.dadosOriginais) : null;
 
   return (
     <div className="space-y-4 pt-2">
@@ -65,6 +68,20 @@ export default function ModalAcoesEvento({
           Modalidade: {evento.dadosOriginais.modalidades?.nome || '—'}
         </p>
       </div>
+
+      {aviso && (
+        <div
+          role={aviso.nivel === 'erro' ? 'alert' : 'status'}
+          className={`flex items-start gap-2 rounded-xl border p-3 text-xs font-medium ${
+            aviso.nivel === 'erro'
+              ? 'border-destructive/30 bg-destructive-soft text-destructive'
+              : 'border-border bg-muted text-muted-foreground'
+          }`}
+        >
+          <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+          <span>{aviso.mensagem}</span>
+        </div>
+      )}
 
       {/* Ficha de detalhes — professor vê mais info, admin vê resumo igual */}
       {!isAdmin && <DetalheAula evento={evento} corTema={corTema} />}

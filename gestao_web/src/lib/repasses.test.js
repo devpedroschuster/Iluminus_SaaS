@@ -13,6 +13,7 @@ import {
   situacaoCoberturaCiclo,
   valorDoCiclo,
   previstosPorProfessor,
+  avisoCicloNoComprovante,
 } from './repasses';
 
 describe('textoReferenteA', () => {
@@ -226,5 +227,19 @@ describe('alunosComPlanoNaLinha', () => {
         { aluno_id: 4, situacao: 'bolsista', plano_aluno_id: 7 },
       ]),
     ).toEqual([2]);
+  });
+});
+
+describe('avisoCicloNoComprovante (ILU-126)', () => {
+  it('sem ciclo ou ciclo de 1 mês não avisa', () => {
+    expect(avisoCicloNoComprovante(null)).toBeNull();
+    expect(avisoCicloNoComprovante(undefined)).toBeNull();
+    expect(avisoCicloNoComprovante({ meses: 1 })).toBeNull();
+  });
+
+  it('ciclo de vários meses avisa que os próximos entram no dia 1º', () => {
+    const aviso = avisoCicloNoComprovante({ meses: 3 });
+    expect(aviso).toContain('3 meses do ciclo');
+    expect(aviso).toContain('dia 1º de cada mês');
   });
 });

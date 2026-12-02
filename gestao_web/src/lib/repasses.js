@@ -217,3 +217,15 @@ export function resultadoReprocessar(resultado, nome) {
     avisos: [resultado?.aviso, ...(resultado?.avisos ?? [])].filter(Boolean),
   };
 }
+
+/**
+ * ILU-126: aviso do comprovante quando o pagamento cobre um ciclo de vários
+ * meses à vista. A comissão é por aluno × modalidade × mês: na hora do
+ * pagamento só existem as do mês já aberto; as dos meses seguintes entram no
+ * dia 1º de cada mês (apuração diária). Sem ciclo de 2+ meses, null.
+ */
+export function avisoCicloNoComprovante(ciclo) {
+  const meses = Number(ciclo?.meses) || 0;
+  if (meses < 2) return null;
+  return `Este pagamento cobre os ${meses} meses do ciclo. Os repasses acima são só os do mês já aberto; os dos meses seguintes entram no dia 1º de cada mês.`;
+}

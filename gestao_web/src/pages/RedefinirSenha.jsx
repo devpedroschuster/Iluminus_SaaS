@@ -186,7 +186,7 @@ export default function RedefinirSenha() {
   if (!sessaoValida) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <RefreshCw className="animate-spin text-primary" size={48} />
+        <RefreshCw className="animate-spin text-primary-text" size={48} />
       </div>
     );
   }

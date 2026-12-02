@@ -289,13 +289,13 @@ export default function ModalFechamentos({ onAlterado }) {
               const ehPendente = pendente(f);
               const comPrevia = ehPendente && previaPendenteId === f.id;
               return (
-                <li key={f.id} className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-destructive">
+                <li key={f.id} className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-destructive-soft-foreground">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2 text-sm font-black">
                         {rotuloFechamento(f)}
                         {ehPendente && (
-                          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-warning">
+                          <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-warning-soft-foreground">
                             Pendente
                           </span>
                         )}

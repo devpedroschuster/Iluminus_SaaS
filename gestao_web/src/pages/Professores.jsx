@@ -260,7 +260,7 @@ export default function Professores() {
                   {/* Professor */}
                   <td className="px-8 py-5">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 bg-primary-soft rounded-full flex items-center justify-center font-black text-primary">
+                      <div className="w-10 h-10 bg-primary-soft rounded-full flex items-center justify-center font-black text-primary-text">
                         {prof.nome.charAt(0)}
                       </div>
                       <div>
@@ -314,7 +314,7 @@ export default function Professores() {
                         variant="ghost"
                         size="icon"
                         title="Alterar status"
-                        className="hover:text-primary hover:bg-primary-soft"
+                        className="hover:text-primary-text hover:bg-primary-soft"
                         onClick={() => { setProfSelecionado(prof); modalStatus.abrir(); }}
                       >
                         <ShieldAlert size={16} />

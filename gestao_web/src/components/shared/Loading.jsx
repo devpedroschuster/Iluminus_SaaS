@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 
-export function Spinner({ size = 24, className = "text-primary" }) {
+export function Spinner({ size = 24, className = "text-primary-text" }) {
   return <RefreshCw className={`animate-spin ${className}`} size={size} />;
 }
 

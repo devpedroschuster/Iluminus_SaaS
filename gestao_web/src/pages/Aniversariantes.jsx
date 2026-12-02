@@ -96,7 +96,7 @@ export default function Aniversariantes() {
       {/* Cabeçalho da página */}
       <div>
         <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-          <PartyPopper className="text-primary" size={32} /> Aniversariantes
+          <PartyPopper className="text-primary-text" size={32} /> Aniversariantes
         </h1>
         <p className="text-muted-foreground">Acompanhe as datas comemorativas e fidelize seus alunos.</p>
       </div>
@@ -140,7 +140,7 @@ export default function Aniversariantes() {
                     </div>
                     <div className="text-right">
                       {aluno.isHoje ? (
-                        <span className="bg-card text-primary font-black text-[10px] uppercase px-2 py-1 rounded-lg animate-pulse">
+                        <span className="bg-card text-primary-text font-black text-[10px] uppercase px-2 py-1 rounded-lg animate-pulse">
                           É Hoje!
                         </span>
                       ) : (
@@ -184,7 +184,7 @@ export default function Aniversariantes() {
                   onClick={() => setMesSelecionado(index)}
                   className={`px-5 py-2.5 rounded-xl text-sm font-bold whitespace-nowrap transition-all ${
                     mesSelecionado === index
-                      ? 'bg-primary-soft text-primary shadow-sm'
+                      ? 'bg-primary-soft text-primary-text shadow-sm'
                       : 'bg-muted text-muted-foreground hover:bg-subtle hover:text-foreground'
                   }`}
                 >
@@ -247,7 +247,7 @@ export default function Aniversariantes() {
                       </div>
 
                       {aluno.isHoje && (
-                        <PartyPopper size={20} className="text-primary animate-bounce" />
+                        <PartyPopper size={20} className="text-primary-text animate-bounce" />
                       )}
                     </div>
 

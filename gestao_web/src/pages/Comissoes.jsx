@@ -343,7 +343,7 @@ function LinheLancamento({ lancamento, fechado, onSaved, onDeleted }) {
             <button
               onClick={abrirEdicao}
               title="Editar lançamento"
-              className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+              className="p-1.5 rounded-lg text-muted-foreground hover:text-primary-text hover:bg-primary/10 transition-colors"
             >
               <Pencil size={14} />
             </button>
@@ -484,7 +484,7 @@ function AbaDetalhe({
         <div className="flex flex-col md:flex-row gap-4 items-end">
           <div className="flex-1 w-full">
             <label className="block text-xs font-black text-muted-foreground uppercase mb-2 flex items-center gap-2">
-              <Users size={16} className="text-primary" /> Professor
+              <Users size={16} className="text-primary-text" /> Professor
             </label>
             <Input
               as="select"
@@ -500,7 +500,7 @@ function AbaDetalhe({
 
           <div className="w-full md:w-48">
             <label className="block text-xs font-black text-muted-foreground uppercase mb-2 flex items-center gap-2">
-              <Calendar size={16} className="text-primary" /> Mês
+              <Calendar size={16} className="text-primary-text" /> Mês
             </label>
             <Input
               type="month"
@@ -511,7 +511,7 @@ function AbaDetalhe({
 
           <div className="w-full md:w-52">
             <label className="block text-xs font-black text-muted-foreground uppercase mb-2 flex items-center gap-2">
-              <Filter size={16} className="text-primary" /> Tipo de Aula
+              <Filter size={16} className="text-primary-text" /> Tipo de Aula
             </label>
             <div className="relative">
               <Input
@@ -565,7 +565,7 @@ function AbaDetalhe({
           {fechado && (
             <Surface
               variant="subtle"
-              className="border border-success/20 bg-success-soft p-4 rounded-2xl flex items-center gap-3 text-success"
+              className="border border-success/20 bg-success-soft p-4 rounded-2xl flex items-center gap-3 text-success-soft-foreground"
             >
               <CheckCircle size={24} />
               <div>
@@ -622,7 +622,7 @@ function AbaDetalhe({
 
             <Surface variant="card" padding="lg" className="flex flex-col justify-center">
               <p className="text-muted-foreground font-bold uppercase text-xs mb-1 flex items-center gap-2">
-                <Hash size={14} className="text-primary" />
+                <Hash size={14} className="text-primary-text" />
                 {filtroAtivo ? 'Lançamentos filtrados' : 'Comissões'}
               </p>
               <h2 className="text-4xl font-black text-foreground">{kpis.qtd}</h2>
@@ -637,7 +637,7 @@ function AbaDetalhe({
           <Surface variant="card" padding="none" className="overflow-hidden">
             <div className="p-6 border-b border-border flex justify-between items-center bg-muted/30">
               <h3 className="font-black text-foreground text-lg flex items-center gap-2">
-                <Wallet className="text-primary" size={20} /> Extrato de Repasses
+                <Wallet className="text-primary-text" size={20} /> Extrato de Repasses
                 {filtroAtivo && <TipoAulaBadge tipo={filtros.tipoAula} />}
               </h3>
               {!fechado && lancamentosEfetivos.length > 0 && (
@@ -811,8 +811,8 @@ function AbaVisaoGeral({ mesAno, onSelecionarProfessor }) {
   if (error) {
     return (
       <Surface variant="card" className="flex items-center gap-3 p-5 border border-destructive/30 bg-destructive-soft">
-        <AlertTriangle size={20} className="text-destructive shrink-0" />
-        <p className="text-sm text-destructive font-bold">Erro ao carregar resumo mensal.</p>
+        <AlertTriangle size={20} className="text-destructive-soft-foreground shrink-0" />
+        <p className="text-sm text-destructive-soft-foreground font-bold">Erro ao carregar resumo mensal.</p>
       </Surface>
     );
   }
@@ -840,14 +840,14 @@ function AbaVisaoGeral({ mesAno, onSelecionarProfessor }) {
       {/* KPIs do mês */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Surface variant="card" padding="lg" className="flex items-center gap-4">
-          <span className="rounded-2xl p-3 text-primary bg-primary-soft"><TrendingUp size={20} /></span>
+          <span className="rounded-2xl p-3 text-primary-text bg-primary-soft"><TrendingUp size={20} /></span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Total do Mês</p>
             <p className="text-2xl font-black text-foreground">{formatarMoeda(totalGeral)}</p>
           </div>
         </Surface>
         <Surface variant="card" padding="lg" className="flex items-center gap-4">
-          <span className="rounded-2xl p-3 text-success bg-success-soft"><UserCheck size={20} /></span>
+          <span className="rounded-2xl p-3 text-success-soft-foreground bg-success-soft"><UserCheck size={20} /></span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Meses Fechados</p>
             <p className="text-2xl font-black text-foreground">
@@ -856,7 +856,7 @@ function AbaVisaoGeral({ mesAno, onSelecionarProfessor }) {
           </div>
         </Surface>
         <Surface variant="card" padding="lg" className="flex items-center gap-4">
-          <span className="rounded-2xl p-3 text-warning bg-warning-soft"><Users size={20} /></span>
+          <span className="rounded-2xl p-3 text-warning-soft-foreground bg-warning-soft"><Users size={20} /></span>
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Professores</p>
             <p className="text-2xl font-black text-foreground">{resumo.length}</p>
@@ -868,7 +868,7 @@ function AbaVisaoGeral({ mesAno, onSelecionarProfessor }) {
       <Surface variant="card" padding="none" className="overflow-hidden">
         <div className="p-6 border-b border-border bg-muted/30">
           <h3 className="font-black text-foreground text-lg flex items-center gap-2">
-            <LayoutGrid className="text-primary" size={20} /> Consolidado por Professor
+            <LayoutGrid className="text-primary-text" size={20} /> Consolidado por Professor
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -919,7 +919,7 @@ function AbaVisaoGeral({ mesAno, onSelecionarProfessor }) {
                   <td className="p-4">
                     <button
                       onClick={() => onSelecionarProfessor(r.professor_id)}
-                      className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                      className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-xs font-bold text-primary-text hover:underline"
                     >
                       Ver detalhe <ArrowRight size={12} />
                     </button>
@@ -1011,7 +1011,7 @@ export default function Comissoes() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-            <PieChart className="text-primary" size={32} /> Comissões e Repasses
+            <PieChart className="text-primary-text" size={32} /> Comissões e Repasses
           </h1>
           <p className="text-muted-foreground mt-1">
             Gere os extratos de pagamento consolidados dos professores.
@@ -1047,7 +1047,7 @@ export default function Comissoes() {
           className="border border-success/20 bg-success-soft rounded-2xl p-5 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3 text-success">
+            <div className="flex items-center gap-3 text-success-soft-foreground">
               <CheckCircle size={22} />
               <div>
                 <p className="font-black">
@@ -1105,7 +1105,7 @@ export default function Comissoes() {
                 className={`
                   flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all
                   ${ativo
-                    ? 'border-primary text-primary'
+                    ? 'border-primary text-primary-text'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'}
                 `}
               >

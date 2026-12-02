@@ -261,7 +261,7 @@ export default function Despesas() {
 
           {/* Card: Total Gasto */}
           <Surface variant="card" padding="lg">
-            <div className="bg-destructive-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-destructive">
+            <div className="bg-destructive-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-destructive-soft-foreground">
               <TrendingDown />
             </div>
             <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-2">Total Gasto (Pago)</p>
@@ -270,7 +270,7 @@ export default function Despesas() {
 
           {/* Card: Pendente / Atrasado */}
           <Surface variant="card" padding="lg">
-            <div className="bg-warning-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-warning">
+            <div className="bg-warning-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-warning-soft-foreground">
               <AlertCircle />
             </div>
             <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-2">Pendente / Atrasado</p>
@@ -279,7 +279,7 @@ export default function Despesas() {
 
           {/* Card: Qtd. Lançamentos */}
           <Surface variant="card" padding="lg">
-            <div className="bg-info-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-info">
+            <div className="bg-info-soft w-12 h-12 rounded-2xl flex items-center justify-center mb-4 text-info-soft-foreground">
               <FileText />
             </div>
             <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider mb-2">Qtd. de Lançamentos</p>
@@ -459,7 +459,7 @@ export default function Despesas() {
                             variant="ghost"
                             size="icon"
                             title="Excluir"
-                            className="hover:text-destructive hover:bg-destructive-soft"
+                            className="hover:text-destructive-soft-foreground hover:bg-destructive-soft"
                             onClick={() => { setDespesaExcluir(d); modalExcluir.abrir(); }}
                           >
                             <Trash2 size={16} />

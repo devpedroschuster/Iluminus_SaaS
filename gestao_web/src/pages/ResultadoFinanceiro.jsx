@@ -35,11 +35,11 @@ function sinalTendencia(atual, anterior) {
 // Componentes auxiliares
 function CardKPI({ titulo, valor, subtitulo, icone, cor = 'neutral', tendencia = null }) {
   const TONES = {
-    success:     'bg-success-soft text-success',
-    destructive: 'bg-destructive-soft text-destructive',
-    warning:     'bg-warning-soft text-warning',
-    info:        'bg-info-soft text-info',
-    brand:       'bg-primary-soft text-primary',
+    success:     'bg-success-soft text-success-soft-foreground',
+    destructive: 'bg-destructive-soft text-destructive-soft-foreground',
+    warning:     'bg-warning-soft text-warning-soft-foreground',
+    info:        'bg-info-soft text-info-soft-foreground',
+    brand:       'bg-primary-soft text-primary-text',
     neutral:     'bg-muted text-muted-foreground',
   };
   return (
@@ -50,8 +50,8 @@ function CardKPI({ titulo, valor, subtitulo, icone, cor = 'neutral', tendencia =
         </div>
         {tendencia !== null && (
           <span className={`flex items-center gap-1 text-xs font-black rounded-xl px-2 py-1 ${
-            tendencia > 0 ? 'bg-success-soft text-success' :
-            tendencia < 0 ? 'bg-destructive-soft text-destructive' :
+            tendencia > 0 ? 'bg-success-soft text-success-soft-foreground' :
+            tendencia < 0 ? 'bg-destructive-soft text-destructive-soft-foreground' :
             'bg-muted text-muted-foreground'
           }`}>
             {tendencia > 0
@@ -180,7 +180,7 @@ export default function ResultadoFinanceiro() {
         <div>
           <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-primary-soft flex items-center justify-center">
-              <BarChart2 size={20} className="text-primary" />
+              <BarChart2 size={20} className="text-primary-text" />
             </div>
             Resultado Financeiro
           </h1>
@@ -257,7 +257,7 @@ export default function ResultadoFinanceiro() {
         <Surface variant="card" padding="none" className="overflow-hidden">
           <div className="p-6 border-b border-border flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-primary-soft flex items-center justify-center">
-              <Receipt size={16} className="text-primary" />
+              <Receipt size={16} className="text-primary-text" />
             </div>
             <div>
               <h3 className="font-black text-foreground text-sm">
@@ -310,7 +310,7 @@ export default function ResultadoFinanceiro() {
               {(dre?.receitasPendentes ?? 0) > 0 && (
                 <div className="pt-3">
                   <div className="flex items-center gap-2 p-3 rounded-2xl bg-warning-soft border border-warning/20">
-                    <AlertCircle size={16} className="text-warning shrink-0" />
+                    <AlertCircle size={16} className="text-warning-soft-foreground shrink-0" />
                     <div className="flex-1">
                       <p className="text-xs font-black text-foreground">A receber no mês</p>
                       <p className="text-sm font-black text-foreground">
@@ -374,7 +374,7 @@ export default function ResultadoFinanceiro() {
           <Surface variant="card" padding="none" className="overflow-hidden">
             <div className="p-5 border-b border-border">
               <h3 className="font-black text-foreground text-sm flex items-center gap-2">
-                <Users size={16} className="text-primary" />
+                <Users size={16} className="text-primary-text" />
                 Comissões por Professor
               </h3>
             </div>
@@ -392,7 +392,7 @@ export default function ResultadoFinanceiro() {
                   <div key={p.nome}
                     className="flex items-center justify-between p-3 rounded-xl bg-muted hover:bg-subtle transition-colors">
                     <span className="text-sm font-bold text-foreground">{p.nome}</span>
-                    <span className="text-sm font-black text-primary">{formatarMoeda(p.total)}</span>
+                    <span className="text-sm font-black text-primary-text">{formatarMoeda(p.total)}</span>
                   </div>
                 ))}
                 <div className="flex justify-between items-center pt-2 border-t border-border">
@@ -411,7 +411,7 @@ export default function ResultadoFinanceiro() {
       <Surface variant="card" padding="none" className="overflow-hidden">
         <div className="p-6 border-b border-border">
           <h3 className="font-black text-foreground flex items-center gap-2">
-            <Wallet size={18} className="text-primary" />
+            <Wallet size={18} className="text-primary-text" />
             Evolução Financeira — últimos 6 meses
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">

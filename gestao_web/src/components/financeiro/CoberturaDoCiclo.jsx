@@ -21,7 +21,7 @@ export default function CoberturaDoCiclo({ cobertura }) {
   if (situacao === 'ja_integral') {
     return (
       <Surface variant="muted" padding="md" className="flex items-start gap-2 text-xs text-foreground">
-        <CalendarRange size={14} className="text-primary shrink-0 mt-0.5" />
+        <CalendarRange size={14} className="text-primary-text shrink-0 mt-0.5" />
         <p>
           Pagamento integral do ciclo ({plano}{periodo(ciclo)}): cobre os {meses} meses. A comissão de
           cada mês entra quando o mês começar.

@@ -40,7 +40,7 @@ export const showToast = {
             onAction();
             toast.dismiss(t.id);
           }}
-          className="text-primary font-bold text-sm hover:underline"
+          className="text-primary-text font-bold text-sm hover:underline"
         >
           {textoAcao}
         </button>

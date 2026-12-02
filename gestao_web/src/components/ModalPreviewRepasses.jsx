@@ -72,7 +72,7 @@ function ProfessorRow({ prof }) {
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-            <span className="text-xs font-black text-primary">
+            <span className="text-xs font-black text-primary-text">
               {prof.nome.charAt(0).toUpperCase()}
             </span>
           </div>
@@ -111,11 +111,11 @@ function ProfessorRow({ prof }) {
           )}
           {prof.breakdown.plano_livre > 0 && (
             <div className="flex justify-between items-center text-xs px-3 py-1.5 rounded-lg bg-info-soft">
-              <span className="flex items-center gap-1.5 text-info-foreground font-medium">
+              <span className="flex items-center gap-1.5 text-info-soft-foreground font-medium">
                 <span className="w-2 h-2 rounded-full bg-info inline-block" />
                 Plano Livre
               </span>
-              <span className="font-bold text-info-foreground">
+              <span className="font-bold text-info-soft-foreground">
                 {formatarMoeda(prof.breakdown.plano_livre)}
               </span>
             </div>
@@ -326,7 +326,7 @@ export default function ModalPreviewRepasses({ isOpen, onClose, mesAno, onConfir
               </p>
             </div>
             <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <DollarSign size={28} className="text-primary" />
+              <DollarSign size={28} className="text-primary-text" />
             </div>
           </div>
 

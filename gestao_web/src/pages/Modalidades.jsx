@@ -146,8 +146,8 @@ export default function Modalidades() {
 
   const getAreaColor = (area) => {
     switch (area) {
-      case 'Dança': return 'bg-purple-soft text-purple border-purple/20';
-      case 'Funcional': return 'bg-warning-soft text-warning border-warning/20';
+      case 'Dança': return 'bg-purple-soft text-purple-soft-foreground border-purple/20';
+      case 'Funcional': return 'bg-warning-soft text-warning-soft-foreground border-warning/20';
       default: return 'bg-muted text-muted-foreground border-border';
     }
   };
@@ -256,7 +256,7 @@ export default function Modalidades() {
             className="flex justify-between items-center hover:border-primary/30 hover:-translate-y-1 cursor-pointer transition-all group"
           >
             <div className="flex items-center gap-4">
-               <div className="w-12 h-12 bg-primary-soft rounded-2xl text-primary flex items-center justify-center">
+               <div className="w-12 h-12 bg-primary-soft rounded-2xl text-primary-text flex items-center justify-center">
                  <Activity size={24}/>
                </div>
                <div>
@@ -273,11 +273,11 @@ export default function Modalidades() {
             </div>
 
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-              <button onClick={(e) => abrirEdicao(mod, e)} className="p-3 text-muted-foreground hover:text-info hover:bg-info-soft rounded-xl transition-all" title="Editar">
+              <button onClick={(e) => abrirEdicao(mod, e)} className="p-3 text-muted-foreground hover:text-info-soft-foreground hover:bg-info-soft rounded-xl transition-all" title="Editar">
                 <Edit2 size={18}/>
               </button>
-              <button onClick={(e) => excluirModalidade(mod.id, e)} disabled={deletingId === mod.id} className="p-3 text-muted-foreground hover:text-destructive hover:bg-destructive-soft rounded-xl transition-all" title="Excluir">
-                  {deletingId === mod.id ? <RefreshCw className="animate-spin text-destructive" size={18}/> : <Trash2 size={18}/>}
+              <button onClick={(e) => excluirModalidade(mod.id, e)} disabled={deletingId === mod.id} className="p-3 text-muted-foreground hover:text-destructive-soft-foreground hover:bg-destructive-soft rounded-xl transition-all" title="Excluir">
+                  {deletingId === mod.id ? <RefreshCw className="animate-spin text-destructive-soft-foreground" size={18}/> : <Trash2 size={18}/>}
               </button>
             </div>
           </Surface>
@@ -324,7 +324,7 @@ export default function Modalidades() {
                                 {dadosPerfil.alunos.map(aluno => (
                                     <li key={aluno.id} className="bg-card p-3 rounded-xl border border-border shadow-sm flex items-center justify-between">
                                         <span className="font-bold text-sm text-foreground">{aluno.nome_completo}</span>
-                                        <span className="text-[10px] font-bold uppercase tracking-wider text-info bg-info-soft px-2 py-1 rounded-md">{aluno.planos?.nome || 'Sem plano'}</span>
+                                        <span className="text-[10px] font-bold uppercase tracking-wider text-info-soft-foreground bg-info-soft px-2 py-1 rounded-md">{aluno.planos?.nome || 'Sem plano'}</span>
                                     </li>
                                 ))}
                             </ul>
@@ -339,7 +339,7 @@ export default function Modalidades() {
                             ) : (
                                 <ul className="flex flex-col gap-2">
                                     {dadosPerfil.horarios.map((h, i) => (
-                                        <li key={i} className="bg-purple-soft text-purple border border-purple/20 px-3 py-3 rounded-xl text-sm font-bold flex items-center gap-3">
+                                        <li key={i} className="bg-purple-soft text-purple-soft-foreground border border-purple/20 px-3 py-3 rounded-xl text-sm font-bold flex items-center gap-3">
                                             <Calendar size={16} /> {h.dia_semana}, {h.horario.slice(0,5)}
                                         </li>
                                     ))}

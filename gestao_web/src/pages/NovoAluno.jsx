@@ -71,7 +71,7 @@ function StepIndicator({ stepAtual }) {
               </div>
               <span className={`
                 text-[10px] font-black uppercase tracking-wider whitespace-nowrap transition-colors
-                ${ativo ? 'text-primary' : completo ? 'text-green-600' : 'text-gray-300'}
+                ${ativo ? 'text-primary-text' : completo ? 'text-green-600' : 'text-gray-300'}
               `}>
                 {s.label}
               </span>
@@ -800,7 +800,7 @@ export default function NovoAluno() {
                                   -
                                 </button>
                                 <span className={`font-black w-4 text-center
-                                  ${isAtivo ? 'text-primary' : 'text-gray-300'}`}>
+                                  ${isAtivo ? 'text-primary-text' : 'text-gray-300'}`}>
                                   {count}x
                                 </span>
                                 <button
@@ -1197,7 +1197,7 @@ export default function NovoAluno() {
                 <button
                   type="button"
                   onClick={() => navigate(`/alunos/${alunoParaEditar.id}`, { state: { abrirRenovarPlano: true } })}
-                  className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-primary font-bold text-sm
+                  className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-primary-text font-bold text-sm
                     hover:bg-orange-50 transition-colors"
                 >
                   Abrir planos
@@ -1205,7 +1205,7 @@ export default function NovoAluno() {
                 <button
                   type="button"
                   onClick={() => navigate(`/alunos/${alunoParaEditar.id}`, { state: { aba: 'modalidades' } })}
-                  className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-primary font-bold text-sm
+                  className="px-4 py-2 rounded-xl bg-white border border-gray-200 text-primary-text font-bold text-sm
                     hover:bg-orange-50 transition-colors"
                 >
                   Abrir modalidades
@@ -1269,7 +1269,7 @@ export default function NovoAluno() {
                       <h3 className="font-black text-gray-800 text-lg">{modObj.nome}</h3>
                       <div className={`px-3 py-1 rounded-lg font-black text-xs uppercase
                         tracking-wider
-                        ${isFull ? 'bg-orange-100 text-primary' : 'bg-green-100 text-green-700'}`}>
+                        ${isFull ? 'bg-orange-100 text-primary-text' : 'bg-green-100 text-green-700'}`}>
                         Vagas: {usado} de {limite}
                       </div>
                     </div>
@@ -1318,7 +1318,7 @@ export default function NovoAluno() {
     <div className="p-4 md:p-8 w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
       <button
         onClick={() => navigate('/alunos')}
-        className="flex items-center gap-2 text-gray-400 hover:text-primary font-bold mb-6
+        className="flex items-center gap-2 text-gray-400 hover:text-primary-text font-bold mb-6
           transition-colors"
       >
         <ArrowLeft size={20} /> Voltar para lista
@@ -1340,7 +1340,7 @@ export default function NovoAluno() {
                 className={`pb-4 font-black uppercase tracking-wider text-sm transition-all
                   border-b-2 whitespace-nowrap
                   ${abaAtiva === 'dados'
-                    ? 'border-iluminus-terracota text-primary'
+                    ? 'border-iluminus-terracota text-primary-text'
                     : 'border-transparent text-gray-400 hover:text-gray-600'}`}
               >
                 Dados Cadastrais
@@ -1350,7 +1350,7 @@ export default function NovoAluno() {
                 className={`pb-4 font-black uppercase tracking-wider text-sm transition-all
                   border-b-2 flex items-center gap-2 whitespace-nowrap
                   ${abaAtiva === 'agenda'
-                    ? 'border-iluminus-terracota text-primary'
+                    ? 'border-iluminus-terracota text-primary-text'
                     : 'border-transparent text-gray-400 hover:text-gray-600'}`}
               >
                 <CalendarDays size={18} /> Agenda Fixa (Turmas)

@@ -97,7 +97,7 @@ export default function ConfiguracoesFeriados() {
       {/* Cabeçalho */}
       <div className="mb-8">
         <h1 className="text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-          <Calendar className="text-primary" />
+          <Calendar className="text-primary-text" />
           Calendário e Feriados
         </h1>
         <p className="text-muted-foreground font-medium">
@@ -152,7 +152,7 @@ export default function ConfiguracoesFeriados() {
         {/* Coluna direita */}
         <div className="w-full md:w-1/3 bg-primary-soft rounded-3xl p-6 border border-primary/20">
           <div className="flex items-center gap-2 text-foreground font-black mb-2">
-            <AlertCircle size={20} className="text-primary" />
+            <AlertCircle size={20} className="text-primary-text" />
             Como funciona?
           </div>
           <p className="text-sm text-foreground/70 font-medium">
@@ -215,7 +215,7 @@ export default function ConfiguracoesFeriados() {
         ) : (
           <ul className="space-y-2">
             {fechamentos.map((f) => (
-              <li key={f.id} className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-destructive">
+              <li key={f.id} className="rounded-xl border border-destructive/20 bg-destructive-soft p-3 text-destructive-soft-foreground">
                 <span className="block text-sm font-black">{rotuloFechamento(f)}</span>
                 <span className="block text-xs opacity-90">{f.motivo}</span>
               </li>

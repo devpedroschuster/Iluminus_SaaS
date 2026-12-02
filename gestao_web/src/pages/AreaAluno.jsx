@@ -255,7 +255,7 @@ export default function AreaAluno() {
                   >
                     {uploadingAvatar ? (
                       <div className="w-full h-full flex items-center justify-center bg-orange-100">
-                        <RefreshCw className="animate-spin text-primary" size={24} />
+                        <RefreshCw className="animate-spin text-primary-text" size={24} />
                       </div>
                     ) : aluno.avatar_url ? (
                       <img src={aluno.avatar_url} alt="Perfil" className="w-full h-full object-cover" />

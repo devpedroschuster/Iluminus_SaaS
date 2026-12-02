@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { formatarFrequenciaSemanal } from '../lib/utils';
 import './landing.css';
 
 export default function Landing() {
@@ -13,27 +12,6 @@ export default function Landing() {
   const [leadLoading, setLeadLoading] = useState(false);
   const [leadStatus, setLeadStatus] = useState(null); // 'ok' | 'err' | null
   const [leadErro, setLeadErro] = useState('');
-
-  // ── Plans from Supabase ──────────────────────────────────────────────
-  const [planos, setPlanos] = useState([]);
-  const [planosLoading, setPlanosLoading] = useState(true);
-
-  useEffect(() => {
-    async function carregarPlanos() {
-      try {
-        const { data, error } = await supabase
-          .from('planos')
-          .select('id, nome, preco, duracao_meses, frequencia_semanal, regras_acesso')
-          .order('preco', { ascending: true });
-        if (!error && data) setPlanos(data);
-      } catch {
-        // Silently fail — planos section will be hidden
-      } finally {
-        setPlanosLoading(false);
-      }
-    }
-    carregarPlanos();
-  }, []);
 
   // ── Helpers ──────────────────────────────────────────────────────────
   const scrollTo = (id) => {
@@ -81,13 +59,6 @@ export default function Landing() {
     }
   }
 
-  // ── Plan helpers ─────────────────────────────────────────────────────
-  const isFeatured = (plano, todos) => {
-    if (todos.length === 0) return false;
-    const mid = Math.floor(todos.length / 2);
-    return todos.indexOf(plano) === mid;
-  };
-
   const WHATSAPP_NUM = '5551994424348';
   const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUM}?text=Olá!%20Vi%20o%20site%20do%20Iluminus%20e%20quero%20saber%20mais.`;
   const INSTAGRAM_URL = 'https://instagram.com/espacoiluminus';
@@ -104,7 +75,6 @@ export default function Landing() {
         </a>
         <div className="nav-links">
           <button className="nav-link" onClick={() => scrollTo('sec-aulas')}>Modalidades</button>
-          <button className="nav-link" onClick={() => scrollTo('sec-planos')}>Planos</button>
           <button className="nav-link" onClick={() => scrollTo('sec-footer')}>Contato</button>
           <button
             className="btn btn-ghost btn-sm"
@@ -254,77 +224,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Planos (Supabase) ──────────────────────────────────────── */}
-      {(planosLoading || planos.length > 0) && (
-        <section id="sec-planos" className="section">
-          <div className="section-header">
-            <div className="section-tag">Invista em você</div>
-            <h2 className="section-title">Nossos Planos</h2>
-            <p className="section-sub">
-              Escolha o plano que encaixa na sua rotina. Sem taxa de adesão.
-            </p>
-          </div>
-
-          {planosLoading ? (
-            <div className="plans-loading">
-              <div className="plans-skeleton"></div>
-              <div className="plans-skeleton"></div>
-              <div className="plans-skeleton"></div>
-            </div>
-          ) : (
-            <div
-              className="plans-grid"
-              style={planos.length === 1 ? { gridTemplateColumns: '1fr', maxWidth: '360px' } :
-                     planos.length === 2 ? { gridTemplateColumns: 'repeat(2,1fr)', maxWidth: '660px' } : {}}
-            >
-              {planos.map((plano) => {
-                const featured = isFeatured(plano, planos);
-                const regras = Array.isArray(plano.regras_acesso) ? plano.regras_acesso : [];
-                return (
-                  <div key={plano.id} className={`plan-card${featured ? ' featured' : ''}`}>
-                    {featured && <div className="plan-popular">Mais escolhido</div>}
-                    <div className="plan-name">{plano.nome}</div>
-                    <div className="plan-price">
-                      <span style={{ fontSize: '18px', color: 'var(--muted)', alignSelf: 'flex-start', paddingTop: '8px' }}>R$</span>
-                      <span className="plan-price-num">
-                        {Number(plano.preco).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}
-                      </span>
-                      <span className="plan-price-per">/mês</span>
-                    </div>
-                    <div className="plan-features">
-                      {plano.duracao_meses && (
-                        <div className="plan-feat">
-                          <span className="feat-check">✓</span>
-                          <span>{plano.duracao_meses} {plano.duracao_meses === 1 ? 'mês' : 'meses'} de acesso</span>
-                        </div>
-                      )}
-                      {plano.frequencia_semanal && (
-                        <div className="plan-feat">
-                          <span className="feat-check">✓</span>
-                          <span>Frequência: {formatarFrequenciaSemanal(plano.frequencia_semanal)}</span>
-                        </div>
-                      )}
-                      {regras.map((r, i) => (
-                        <div key={i} className="plan-feat">
-                          <span className="feat-check">✓</span>
-                          <span>{r}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <button
-                      className={`btn btn-full${featured ? ' btn-primary' : ' btn-outline'}`}
-                      onClick={() => scrollTo('hero-form-anchor')}
-                    >
-                      Começar agora
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
       {/* ── Anchor for "Quero experimentar" scrolls ────────────────── */}
       <div id="hero-form-anchor" style={{ height: 0 }}></div>
 
@@ -407,7 +306,6 @@ export default function Landing() {
           <div>
             <div className="footer-col-title">Navegação</div>
             <button className="footer-link" onClick={() => scrollTo('sec-aulas')}>Modalidades</button>
-            <button className="footer-link" onClick={() => scrollTo('sec-planos')}>Planos</button>
             <button className="footer-link" onClick={() => navigate('/login')}>Área do Aluno</button>
           </div>
         </div>

@@ -31,30 +31,38 @@ export default {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
           soft: 'hsl(var(--primary-soft))',
+          // Texto/ícone de marca sobre fundo claro (ILU-113): o amarelo de
+          // --primary é para fundos e botões sólidos.
+          text: 'hsl(var(--primary-text))',
         },
         info: {
           DEFAULT: 'hsl(var(--info))',
           foreground: 'hsl(var(--info-foreground))',
           soft: 'hsl(var(--info-soft))',
+          'soft-foreground': 'hsl(var(--info-soft-foreground))',
         },
         success: {
           DEFAULT: 'hsl(var(--success))',
           foreground: 'hsl(var(--success-foreground))',
           soft: 'hsl(var(--success-soft))',
+          'soft-foreground': 'hsl(var(--success-soft-foreground))',
         },
         warning: {
           DEFAULT: 'hsl(var(--warning))',
           foreground: 'hsl(var(--warning-foreground))',
           soft: 'hsl(var(--warning-soft))',
+          'soft-foreground': 'hsl(var(--warning-soft-foreground))',
         },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
           soft: 'hsl(var(--destructive-soft))',
+          'soft-foreground': 'hsl(var(--destructive-soft-foreground))',
         },
         purple: {
           DEFAULT: 'hsl(var(--purple))',
           soft: 'hsl(var(--purple-soft))',
+          'soft-foreground': 'hsl(var(--purple-soft-foreground))',
         },
 
         'iluminus-amarelo': 'hsl(var(--primary))',

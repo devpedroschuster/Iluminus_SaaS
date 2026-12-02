@@ -161,8 +161,8 @@ export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagame
       {/* ── Recibo de Pagamento ─────────────────────────────────────────── */}
       <div className="rounded-2xl border border-success/30 bg-success-soft p-5">
         <div className="flex items-center gap-2 mb-4">
-          <CheckCircle2 size={20} className="text-success shrink-0" />
-          <span className="text-sm font-bold text-success uppercase tracking-wide">
+          <CheckCircle2 size={20} className="text-success-soft-foreground shrink-0" />
+          <span className="text-sm font-bold text-success-soft-foreground uppercase tracking-wide">
             Pagamento Confirmado
           </span>
         </div>

@@ -26,9 +26,9 @@ const FILTROS = [
 ];
 
 const ICON_TONE = {
-  warning: 'bg-warning-soft text-warning',
-  success: 'bg-success-soft text-success',
-  info:    'bg-info-soft text-info',
+  warning: 'bg-warning-soft text-warning-soft-foreground',
+  success: 'bg-success-soft text-success-soft-foreground',
+  info:    'bg-info-soft text-info-soft-foreground',
 };
 
 const CardResumo = ({ titulo, valor, detalhe, icone, tone }) => (

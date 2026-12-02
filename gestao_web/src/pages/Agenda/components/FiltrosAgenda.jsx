@@ -48,8 +48,8 @@ export default function FiltrosAgenda({
             onClick={() => setFiltroEspaco('funcional')} 
             className={`px-6 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
               filtroEspaco === 'funcional' 
-                ? 'bg-warning-soft text-warning shadow-sm border border-warning/20' 
-                : 'text-muted-foreground hover:text-warning'
+                ? 'bg-warning-soft text-warning-soft-foreground shadow-sm border border-warning/20' 
+                : 'text-muted-foreground hover:text-warning-soft-foreground'
             }`}
           >
             <Dumbbell size={16} /> Funcional
@@ -61,8 +61,8 @@ export default function FiltrosAgenda({
             onClick={() => setFiltroEspaco('danca')} 
             className={`px-6 py-2 rounded-xl text-sm font-bold flex items-center gap-2 transition-all ${
               filtroEspaco === 'danca' 
-                ? 'bg-purple-soft text-purple shadow-sm border border-purple/20' 
-                : 'text-muted-foreground hover:text-purple'
+                ? 'bg-purple-soft text-purple-soft-foreground shadow-sm border border-purple/20' 
+                : 'text-muted-foreground hover:text-purple-soft-foreground'
             }`}
           >
             <Music size={16} /> Dança

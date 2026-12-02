@@ -69,7 +69,7 @@ export default function Financeiro() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-            <DollarSign className="text-primary" size={32} /> Financeiro
+            <DollarSign className="text-primary-text" size={32} /> Financeiro
           </h1>
           <p className="text-muted-foreground mt-1">Gestão de mensalidades e repasses profissionais.</p>
         </div>
@@ -181,10 +181,10 @@ export default function Financeiro() {
 }
 
 const ICON_TONE = {
-  success:     'bg-success-soft text-success',
-  warning:     'bg-warning-soft text-warning',
-  destructive: 'bg-destructive-soft text-destructive',
-  info:        'bg-info-soft text-info',
+  success:     'bg-success-soft text-success-soft-foreground',
+  warning:     'bg-warning-soft text-warning-soft-foreground',
+  destructive: 'bg-destructive-soft text-destructive-soft-foreground',
+  info:        'bg-info-soft text-info-soft-foreground',
 };
 
 const CardMetrica = ({ titulo, valor, icone, tone }) => (

@@ -142,7 +142,7 @@ function ObservacaoLead({ lead, onSalvar, isSalvando }) {
     return (
       <button
         onClick={() => setExpandido(true)}
-        className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground hover:text-primary transition-colors py-1.5 rounded-lg hover:bg-primary/5 border border-dashed border-border"
+        className="mt-2 w-full flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground hover:text-primary-text transition-colors py-1.5 rounded-lg hover:bg-primary/5 border border-dashed border-border"
       >
         <MessageSquare size={13} /> Adicionar observação
       </button>
@@ -323,7 +323,7 @@ export default function Leads() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-            <Clock className="text-primary" size={32} />
+            <Clock className="text-primary-text" size={32} />
             CRM de Experimentais
           </h1>
           <p className="text-muted-foreground mt-2">Converta visitantes em alunos e acompanhe o histórico.</p>
@@ -333,7 +333,7 @@ export default function Leads() {
             onClick={() => setVisaoAtiva('cards')}
             className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-black uppercase transition-all ${
               visaoAtiva === 'cards'
-                ? 'bg-card text-primary shadow-sm border border-border'
+                ? 'bg-card text-primary-text shadow-sm border border-border'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -410,7 +410,7 @@ export default function Leads() {
       {/* Conteúdo Principal */}
       {loading ? (
         <div className="flex justify-center py-20">
-          <RefreshCw className="animate-spin text-primary" size={40} />
+          <RefreshCw className="animate-spin text-primary-text" size={40} />
         </div>
       ) : visaoAtiva === 'cards' ? (
         /* Visão Cards (Ação) */

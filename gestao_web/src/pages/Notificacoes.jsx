@@ -41,7 +41,7 @@ export default function Notificacoes() {
           title="Erro ao carregar notificações"
           description="Não foi possível buscar vencimentos e aniversários. Verifique sua conexão e tente novamente."
           action={
-            <button onClick={refetch} className="text-sm font-bold text-primary hover:underline">
+            <button onClick={refetch} className="text-sm font-bold text-primary-text hover:underline">
               Tentar novamente
             </button>
           }
@@ -56,7 +56,7 @@ export default function Notificacoes() {
       {/* Header */}
       <div>
         <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
-          <Bell className="text-primary" size={32} />
+          <Bell className="text-primary-text" size={32} />
           Central de Notificações
         </h1>
         <p className="text-muted-foreground font-medium text-sm mt-1">
@@ -104,8 +104,8 @@ export default function Notificacoes() {
                     <div className={cn(
                       'p-3 rounded-2xl shrink-0',
                       isAniversario
-                        ? 'bg-purple-soft text-purple'
-                        : 'bg-primary-soft text-primary'
+                        ? 'bg-purple-soft text-purple-soft-foreground'
+                        : 'bg-primary-soft text-primary-text'
                     )}>
                       <Icone size={24} />
                     </div>

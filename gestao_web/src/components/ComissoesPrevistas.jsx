@@ -31,7 +31,7 @@ export default function ComissoesPrevistas({ mesAno, professorId = null, mostrar
     <Surface variant="card" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
         <div className="flex items-start gap-3">
-          <span className="rounded-2xl p-2.5 bg-info-soft text-info shrink-0">
+          <span className="rounded-2xl p-2.5 bg-info-soft text-info-soft-foreground shrink-0">
             <CalendarClock size={18} />
           </span>
           <div>

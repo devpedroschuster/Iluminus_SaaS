@@ -22,8 +22,8 @@
 
     /* Marca Iluminus */
     --primary: 60 100% 50%;
---primary-foreground: 60 100% 8%;
---primary-soft: 60 100% 93%;
+    --primary-foreground: 60 100% 8%;
+    --primary-soft: 60 100% 93%;
     --info: 217 91% 60%;
     --info-foreground: 0 0% 100%;
     --info-soft: 214 100% 97%;
@@ -38,7 +38,19 @@
     --destructive-soft: 0 94% 97%;
     --purple: 270 60% 60%;
     --purple-soft: 270 80% 96%;
-    
+
+    /* Texto sobre fundo claro (ILU-112/113). As cores acima ficam para fundos,
+       bordas e botões sólidos; como texto ou ícone sobre card, background,
+       muted ou o próprio -soft, elas não chegam a 4,5:1 no tema claro.
+       Estes tons passam de 4,5:1 sobre -soft, card, background e muted nos
+       dois temas (medição no PR do Bloco 5). */
+    --primary-text: 45 100% 24%;
+    --info-soft-foreground: 217 80% 40%;
+    --success-soft-foreground: 142 72% 26%;
+    --warning-soft-foreground: 30 90% 30%;
+    --destructive-soft-foreground: 0 72% 42%;
+    --purple-soft-foreground: 270 55% 45%;
+
     --radius: 1rem;
   }
 
@@ -72,6 +84,13 @@
     --destructive-soft: 0 60% 20%;
     --purple: 270 60% 65%;
     --purple-soft: 270 50% 20%;
+
+    --primary-text: 60 100% 52%;
+    --info-soft-foreground: 217 91% 70%;
+    --success-soft-foreground: 142 60% 50%;
+    --warning-soft-foreground: 38 92% 60%;
+    --destructive-soft-foreground: 0 84% 72%;
+    --purple-soft-foreground: 270 60% 74%;
   }
 }
 
@@ -86,6 +105,6 @@
   }
   ::selection {
     background-color: hsl(var(--primary) / 0.2);
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-text));
   }
 }

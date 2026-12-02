@@ -164,7 +164,7 @@ export default function ModalAgendamento({
           </p>
         )}
         {infoVaga && !verificandoVaga && (
-          <div className={`text-xs font-bold p-3 rounded-xl ${infoVaga.podeAgendarLivremente ? 'bg-success-soft text-success' : 'bg-destructive-soft text-destructive'}`}>
+          <div className={`text-xs font-bold p-3 rounded-xl ${infoVaga.podeAgendarLivremente ? 'bg-success-soft text-success-soft-foreground' : 'bg-destructive-soft text-destructive-soft-foreground'}`}>
             {infoVaga.podeAgendarLivremente
               ? `✅ Vaga disponível (${infoVaga.ocupacaoAtual}/${infoVaga.capacidadeMax})`
               : `⚠️ ${infoVaga.avisoCritico}`}

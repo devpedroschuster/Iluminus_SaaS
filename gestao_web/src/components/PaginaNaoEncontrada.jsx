@@ -26,7 +26,7 @@ export default function PaginaNaoEncontrada({ destino = '/' }) {
         <p className="text-lg font-bold text-foreground">Página não encontrada</p>
         <p className="text-sm text-muted-foreground">
           Esta rota não existe. Redirecionando em{' '}
-          <span className="font-bold text-primary">{contador}s</span>…
+          <span className="font-bold text-primary-text">{contador}s</span>…
         </p>
       </div>
     </div>

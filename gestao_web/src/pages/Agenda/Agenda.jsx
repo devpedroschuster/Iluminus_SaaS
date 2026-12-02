@@ -259,7 +259,7 @@ const emptyStateEspaco = useMemo(() => {
         action={
           <button
             onClick={refetch}
-            className="text-sm font-bold text-primary hover:underline"
+            className="text-sm font-bold text-primary-text hover:underline"
           >
             Tentar novamente
           </button>
@@ -278,7 +278,7 @@ const emptyStateEspaco = useMemo(() => {
         action={
           <button
             onClick={() => pageState.setFiltroEspaco('todos')}
-            className="text-sm font-bold text-primary hover:underline"
+            className="text-sm font-bold text-primary-text hover:underline"
           >
             Ver todos os espaços
           </button>

@@ -198,7 +198,7 @@ function Sidebar({ perfil, nomeUsuario, tambemAluno = false, menuAberto, setMenu
           {canInstall && (
             <button 
               onClick={install}
-              className="flex items-center gap-3 px-4 py-3 w-full text-primary font-bold hover:bg-primary/10 rounded-xl transition-all"
+              className="flex items-center gap-3 px-4 py-3 w-full text-primary-text font-bold hover:bg-primary/10 rounded-xl transition-all"
             >
               <Download size={20} />
               <span className="text-sm">Instalar Aplicativo</span>
@@ -209,7 +209,7 @@ function Sidebar({ perfil, nomeUsuario, tambemAluno = false, menuAberto, setMenu
           <div className="border-t border-border pt-2">
             <button 
               onClick={handleLogout}
-              className="flex items-center gap-3 px-4 py-3 w-full text-muted-foreground font-bold hover:text-destructive hover:bg-destructive-soft rounded-xl transition-all"
+              className="flex items-center gap-3 px-4 py-3 w-full text-muted-foreground font-bold hover:text-destructive-soft-foreground hover:bg-destructive-soft rounded-xl transition-all"
             >
               <LogOut size={20} />
               <span className="text-sm">Sair do Sistema</span>

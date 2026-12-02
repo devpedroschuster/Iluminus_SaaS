@@ -381,7 +381,7 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
                   setIsVisitante(!isVisitante);
                   setEmAberto(false);
                 }}
-                className="text-primary font-bold text-xs uppercase tracking-wider hover:underline flex items-center gap-1 transition-colors"
+                className="text-primary-text font-bold text-xs uppercase tracking-wider hover:underline flex items-center gap-1 transition-colors"
               >
                 {isVisitante ? 'Buscar Cadastrado' : 'Registrar Visitante'}
               </button>

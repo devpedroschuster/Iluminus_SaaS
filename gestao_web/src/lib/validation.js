@@ -42,6 +42,12 @@ export const planoSchema = yup.object().shape({
     .required('Selecione a frequência semanal.')
     .integer('A frequência semanal deve ser um número inteiro.')
     .min(1, 'A frequência semanal deve ser de pelo menos 1x.'),
+  // ILU-87: a Área do Aluno só mostra aulas cuja área (Dança/Funcional) está
+  // nas regras do plano — plano sem regra não libera aula nenhuma.
+  regras_acesso: yup.array()
+    .typeError('Adicione ao menos uma regra de acesso (Dança ou Funcional).')
+    .required('Adicione ao menos uma regra de acesso (Dança ou Funcional).')
+    .min(1, 'Adicione ao menos uma regra de acesso (Dança ou Funcional): sem ela, a aluna não vê nenhuma aula no app.'),
 });
 
 // ILU-25: as 3 taxas de modalidadeService.salvar alimentam diretamente o

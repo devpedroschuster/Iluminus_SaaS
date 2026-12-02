@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { planosService } from '../services/planosService';
-import { Plus, Trash2, Package, RefreshCw, Calendar, Edit2, Clock } from 'lucide-react';
+import { Plus, Trash2, Package, RefreshCw, Calendar, Edit2, Clock, AlertTriangle } from 'lucide-react';
 import { showToast } from '../components/shared/showToast';
 import Modal, { ModalConfirmacao } from '../components/ui/Modal';
 import { useModal } from '../components/ui/useModal';
@@ -10,6 +10,7 @@ import Surface from '../components/ui/Surface';
 import Badge from '../components/ui/Badge';
 import Skeleton from '../components/ui/Skeleton';
 import { FREQUENCIA_LIVRE, formatarFrequenciaSemanal, ehPlanoLivre } from '../lib/utils';
+import { planoSemRegraDeAcesso } from '../lib/avisosAula';
 
 // ILU-68: `planos.frequencia_semanal` é integer (aulas por semana). O campo
 // era texto livre com placeholder "Ex: Livre" e o insert falhava com 22P02.
@@ -219,6 +220,16 @@ export default function Planos() {
                     <Clock size={12} /> {plano.duracao_meses} {plano.duracao_meses > 1 ? 'Meses' : 'Mês'}
                   </span>
                 </div>
+                {/* ILU-87: sem regra, a aluna não vê nenhuma aula no app. */}
+                {planoSemRegraDeAcesso(plano) && (
+                  <Badge
+                    tone="warning"
+                    className="mt-2 gap-1"
+                    title="Sem regra de acesso, a aluna deste plano não vê nenhuma aula no app. Edite o plano e adicione a regra."
+                  >
+                    <AlertTriangle size={12} /> Sem regra de acesso
+                  </Badge>
+                )}
               </div>
             </div>
 
@@ -368,6 +379,13 @@ function SeletorRegras({ regras, setRegras }) {
   return (
     <div className="space-y-4 border-t border-border pt-6 mt-6 w-full">
       <Label>Regras de Acesso do Pacote</Label>
+
+      {regras.length === 0 && (
+        <p className="text-xs font-medium text-warning flex items-center gap-1.5">
+          <AlertTriangle size={14} />
+          Adicione ao menos uma regra: a aluna só vê no app as aulas das áreas que estão aqui.
+        </p>
+      )}
 
       {regras.map((regra, index) => (
         <div

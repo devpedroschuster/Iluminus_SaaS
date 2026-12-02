@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Dumbbell, Music, Palette, RefreshCw, Type, Clock } from 'lucide-react';
+import { Dumbbell, Music, Palette, RefreshCw, Type, Clock, AlertTriangle, Hash } from 'lucide-react';
 import { DIAS_SEMANA, PALETA_CORES } from '../../../lib/constants';
 import Button from '../../../components/ui/Button';
 import Input from '../../../components/ui/Input';
+import { modalidadeParecidaComEvento } from '../../../lib/avisosAula';
 
 const OPCOES_DURACAO = [
   { label: '30 min', value: 30 },
@@ -31,6 +32,23 @@ export default function ModalNovaAula({
       cor: novaAula.cor || (mod?.area === 'Funcional' ? 'amarelo' : 'roxo'),
     });
   };
+
+  // ILU-87: no evento único a modalidade é opcional. Escolher uma faz o
+  // evento aparecer para as alunas matriculadas nela; o nome digitado fica.
+  const aplicarModalidadeNoEvento = (id) => {
+    const mod = modalidades.find(m => m.id === id);
+    setNovaAula({
+      ...novaAula,
+      modalidadeId: id,
+      atividade: novaAula.atividade?.trim() ? novaAula.atividade : (mod?.nome ?? ''),
+      professorId: novaAula.professorId || mod?.professor_id || '',
+      capacidade: mod?.capacidade_padrao || novaAula.capacidade || 15,
+    });
+  };
+
+  const modalidadeSugerida = !novaAula.ehRecorrente && !novaAula.modalidadeId
+    ? modalidadeParecidaComEvento(novaAula.atividade, modalidades)
+    : null;
 
   const handleTipoChange = (ehRecorrente) => {
     setNovaAula({
@@ -142,6 +160,44 @@ export default function ModalNovaAula({
               value={novaAula.atividade || ''}
               onChange={e => setNovaAula({ ...novaAula, atividade: e.target.value })}
             />
+          </div>
+
+          <div>
+            <label className="text-xs font-black text-muted-foreground uppercase mb-2 flex items-center gap-1">
+              <Hash size={14} /> Modalidade (opcional)
+            </label>
+            <Input
+              as="select"
+              aria-label="Modalidade do evento"
+              value={novaAula.modalidadeId || ''}
+              onChange={e => aplicarModalidadeNoEvento(e.target.value)}
+            >
+              <option value="">Sem modalidade (reunião, ensaio, aluguel...)</option>
+              {modalidades.map(m => (
+                <option key={m.id} value={m.id}>{m.nome}</option>
+              ))}
+            </Input>
+            <p className="text-xs text-muted-foreground mt-1.5">
+              Sem modalidade, o evento não aparece para as alunas no app.
+            </p>
+            {modalidadeSugerida && (
+              <div
+                role="status"
+                className="mt-2 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs font-medium text-warning"
+              >
+                <AlertTriangle size={14} className="mt-0.5 shrink-0" />
+                <span className="flex-1">
+                  Parece uma aula de <strong>{modalidadeSugerida.nome}</strong>. Sem a modalidade, as alunas não a veem no app.
+                </span>
+                <button
+                  type="button"
+                  className="font-black underline shrink-0"
+                  onClick={() => aplicarModalidadeNoEvento(modalidadeSugerida.id)}
+                >
+                  Usar {modalidadeSugerida.nome}
+                </button>
+              </div>
+            )}
           </div>
         </>
       )}

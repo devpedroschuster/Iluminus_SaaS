@@ -14,6 +14,7 @@ import {
   statusAcessoApp, STATUS_ACESSO_APP,
 } from '../lib/utils';
 import { consultasAfetadasPelaPausa, diasDevolvidosNoCiclo } from '../lib/pausaPlano';
+import { invalidarConsultasFinanceiras } from '../lib/mensalidades';
 import { normalizarDiaSemana, ordemDiaSemana } from '../lib/diaSemana';
 import {
   planosValidos, rotuloPlanoAluno, planoSugerido, usoPorPlanoEArea,
@@ -147,7 +148,7 @@ function CardAcessoApp({ aluno, alunoId, queryClient }) {
         ? await alunosService.criarAcessoApp(aluno.id)
         : await alunosService.gerarNovaSenhaApp(aluno.id);
       setCredenciais({ nome: aluno.nome_completo, email, senha, tipo: acao === 'criar' ? 'novo' : 'nova_senha' });
-      queryClient.invalidateQueries(['aluno', alunoId]);
+      queryClient.invalidateQueries({ queryKey: ['aluno', alunoId] });
       queryClient.invalidateQueries({ queryKey: ['alunos'] });
     } catch (err) {
       showToast.error(err.message || 'Erro ao gerar o acesso ao app.');
@@ -245,7 +246,11 @@ function ModalEditarCadastro({ aluno, alunoId, queryClient, onClose }) {
         bairro:             form.bairro.trim()             || null,
         cidade:             form.cidade.trim()             || null,
       });
-      queryClient.invalidateQueries(['aluno', alunoId]);
+      queryClient.invalidateQueries({ queryKey: ['aluno', alunoId] });
+      // Nome, e-mail e telefone também aparecem na lista de Alunos (staleTime
+      // de 5 min): antes ela só se atualizava porque a chamada com array
+      // invalidava o cache inteiro (ILU-111).
+      queryClient.invalidateQueries({ queryKey: ['alunos'] });
       showToast.success('Cadastro atualizado com sucesso!');
       onClose();
     } catch (err) {
@@ -617,7 +622,7 @@ function AbaAnamnese({ aluno, alunoId, queryClient, observacoesMedicas, setObser
     setSalvandoLink(true);
     try {
       await alunosService.atualizar(alunoId, { link_anamnese: novoLink.trim() || null });
-      queryClient.invalidateQueries(['aluno', alunoId]);
+      queryClient.invalidateQueries({ queryKey: ['aluno', alunoId] });
       showToast.success('Link da anamnese atualizado!');
       setEditandoLink(false);
     } catch (err) {
@@ -1438,9 +1443,14 @@ function ModalEditarHistoricoPlano({ registro, planosList, alunoId, queryClient,
           showToast.error(errRecalculo.message);
         }
       }
-      queryClient.invalidateQueries(['aluno-planos', alunoId]);
-      queryClient.invalidateQueries(['aluno-planos-aluno', alunoId]);
-      queryClient.invalidateQueries(['aluno', alunoId]);
+      // ILU-111: antes eram chamadas com array, que invalidavam o cache
+      // inteiro. Editar plano, datas, valor ou status do ciclo muda também o
+      // resumo de frequência, a lista de Alunos (vencimento) e as telas
+      // financeiras e de comissões (valor pago do ciclo à vista).
+      ['aluno-planos', 'aluno-planos-aluno', 'aluno', 'aluno-resumo-frequencia']
+        .forEach((chave) => queryClient.invalidateQueries({ queryKey: [chave, alunoId] }));
+      queryClient.invalidateQueries({ queryKey: ['alunos'] });
+      invalidarConsultasFinanceiras(queryClient);
       // Só depois do histórico salvo: uma falha aqui não desfaz a edição,
       // vira um aviso.
       const resultadoCobrancas = await removerCobrancasMarcadas();

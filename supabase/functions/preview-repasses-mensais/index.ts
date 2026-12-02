@@ -17,7 +17,7 @@
 //   ],
 //   avisos: string[],            // alunos/modalidades sem comissão, com motivo
 //   lancamentosPrevistos: number // total de linhas que seriam inseridas
-//   config: { valor_1_modalidade, valor_multi_modalidade, plano_livre_pct_prof }
+//   config: { valor_1_modalidade, valor_multi_modalidade, plano_livre_pct_prof, regra_danca_desde }
 // }
 
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts';
@@ -115,7 +115,7 @@ serve(async (req: Request) => {
     // ── 3. Configurações exibidas no rodapé do modal ────────────────────────
     const { data: config, error: errConfig } = await supabase
       .from('configuracoes_repasse')
-      .select('valor_1_modalidade, valor_multi_modalidade, plano_livre_pct_prof')
+      .select('valor_1_modalidade, valor_multi_modalidade, plano_livre_pct_prof, regra_danca_desde')
       .single();
 
     if (errConfig || !config) throw new Error('Configurações de repasse não encontradas.');
@@ -136,6 +136,8 @@ serve(async (req: Request) => {
         valor_1_modalidade: config.valor_1_modalidade,
         valor_multi_modalidade: config.valor_multi_modalidade,
         plano_livre_pct_prof: config.plano_livre_pct_prof,
+        // ILU-129: a tela troca o rótulo "2+ danças" nos meses da regra antiga.
+        regra_danca_desde: config.regra_danca_desde,
       },
     });
 

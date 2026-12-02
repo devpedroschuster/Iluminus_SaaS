@@ -1,5 +1,6 @@
 import { CheckCircle2, Printer, UserX } from 'lucide-react';
 import { formatarMoeda, formatarData } from '../lib/utils';
+import { avisoCicloNoComprovante } from '../lib/repasses';
 
 // Mapa de labels para forma de pagamento
 const FORMA_LABELS = {
@@ -54,6 +55,7 @@ function MensagemSemRepasse({ tipoAula }) {
  *   aluno            – objeto com nome_completo
  *   mensalidade      – objeto com tipo_aula (e opcionalmente data_pagamento, planos.nome)
  *   resultado        – objeto retornado por financeiroService.confirmarPagamento
+ *                      (itens, avisos e, se ligou ao ciclo, ciclo.meses)
  *   pagamento        – { valor_pago, forma_pagamento, data_pagamento } (dados do recibo)
  */
 export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagamento }) {
@@ -71,6 +73,10 @@ export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagame
   const formaPagamento = pagamento?.forma_pagamento || resultado.forma_pagamento;
   const tipoAula = mensalidade?.tipo_aula;
   const planoNome = mensalidade?.planos?.nome;
+  // ILU-126: sem "Retenção Casa" — a comissão é por aluno × modalidade × mês,
+  // não sai do valor pago; num ciclo à vista as dos meses seguintes ainda não
+  // existem no momento do pagamento.
+  const avisoCiclo = avisoCicloNoComprovante(resultado.ciclo);
 
   const handlePrint = () => {
     const printArea = document.getElementById('iluminus-recibo');
@@ -103,7 +109,7 @@ export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagame
           .secao-titulo { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #9ca3af; margin: 20px 0 8px; }
           .repasse-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
           .sem-repasse { font-size: 12px; color: #9ca3af; font-style: italic; padding: 4px 0; }
-          .retencao { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; padding-top: 12px; border-top: 2px solid #111; margin-top: 8px; }
+          .nota { font-size: 12px; color: #6b7280; padding-top: 12px; border-top: 1px solid #e5e7eb; margin-top: 8px; }
           .aviso { background: #fffbeb; color: #92400e; border-radius: 6px; padding: 8px 12px; font-size: 12px; margin-top: 16px; }
           .rodape { margin-top: 32px; font-size: 11px; color: #9ca3af; text-align: center; }
         </style>
@@ -135,10 +141,7 @@ export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagame
                   : 'Nenhum repasse gerado para esta cobrança.'
               }</div>`
           }
-          <div class="retencao">
-            <span>Retenção Casa</span>
-            <span>${formatarMoeda(resultado.retencao_casa)}</span>
-          </div>
+          ${avisoCiclo ? `<div class="nota">${escapeHtml(avisoCiclo)}</div>` : ''}
           ${resultado.avisos?.length > 0 ? `
             <div class="aviso">${resultado.avisos.map(a => `⚠ ${escapeHtml(a)}`).join('<br/>')}</div>
           ` : ''}
@@ -227,12 +230,11 @@ export default function RepasseAlunoCard({ aluno, mensalidade, resultado, pagame
           <MensagemSemRepasse tipoAula={tipoAula} />
         )}
 
-        <div className="flex justify-between border-t border-border pt-3 text-sm">
-          <span className="font-semibold text-foreground">Retenção Casa</span>
-          <span className="font-black tabular-nums text-foreground">
-            {formatarMoeda(resultado.retencao_casa)}
-          </span>
-        </div>
+        {avisoCiclo && (
+          <p className="border-t border-border pt-3 text-xs text-muted-foreground">
+            {avisoCiclo}
+          </p>
+        )}
       </div>
 
       {/* ── Avisos ─────────────────────────────────────────────────────── */}

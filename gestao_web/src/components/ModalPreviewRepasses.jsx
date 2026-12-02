@@ -30,6 +30,7 @@ import Button from './ui/Button';
 import Badge from './ui/Badge';
 import { formatarMoeda } from '../lib/utils';
 import { previewRepassesMensais } from '../services/repasseService';
+import { rotuloValorMulti } from '../lib/repasses';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
@@ -353,7 +354,7 @@ export default function ModalPreviewRepasses({ isOpen, onClose, mesAno, onConfir
                 Por modalidade: {formatarMoeda(preview.config.valor_1_modalidade)}
               </Badge>
               <Badge tone="neutral" variant="soft" className="text-[11px]">
-                2+ danças: {formatarMoeda(preview.config.valor_multi_modalidade)}
+                {rotuloValorMulti(mesAno, preview.config.regra_danca_desde)}: {formatarMoeda(preview.config.valor_multi_modalidade)}
               </Badge>
               <Badge tone="info" variant="soft" className="text-[11px]">
                 Plano Livre: {preview.config.plano_livre_pct_prof}% prof.

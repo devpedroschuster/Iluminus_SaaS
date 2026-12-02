@@ -12,6 +12,7 @@ import {
   montarPayloadEdicao,
   comissaoMarcadaPorPadrao,
   rotuloMesReferencia,
+  rotuloMesDaComissao,
   CONSULTAS_FINANCEIRAS,
   invalidarConsultasFinanceiras,
   ErroLancamento,
@@ -228,4 +229,18 @@ describe('mensagemErroLancamento', () => {
   it('ErroLancamento mostra a própria mensagem', () => expect(mensagemErroLancamento(new ErroLancamento('Y'))).toBe('Y'));
   it('outro código vira mensagem genérica', () => expect(mensagemErroLancamento({ code: '42501', message: 'permission denied' })).toBe(GENERICA));
   it('undefined vira mensagem genérica', () => expect(mensagemErroLancamento(undefined)).toBe(GENERICA));
+});
+
+describe('rotuloMesDaComissao (ILU-123)', () => {
+  it('sem competência ou com a mesma do mês de entrada: só o mês', () => {
+    expect(rotuloMesDaComissao({ data_referencia: '2026-12-01' })).toBe('dezembro/2026');
+    expect(rotuloMesDaComissao({ data_referencia: '2026-12-01', competencia: '2026-12-01' })).toBe('dezembro/2026');
+  });
+  it('competência diferente: diz a que mês se refere', () => {
+    expect(rotuloMesDaComissao({ data_referencia: '2026-12-01', competencia: '2026-11-01' }))
+      .toBe('dezembro/2026 (referente a novembro/2026)');
+  });
+  it('sem data_referencia: travessão', () => {
+    expect(rotuloMesDaComissao({})).toBe('—');
+  });
 });

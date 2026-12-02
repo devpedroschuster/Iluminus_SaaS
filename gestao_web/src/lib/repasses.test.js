@@ -13,6 +13,9 @@ import {
   situacaoCoberturaCiclo,
   valorDoCiclo,
   previstosPorProfessor,
+  avisoCicloNoComprovante,
+  tooltipValorDancas,
+  rotuloValorMulti,
 } from './repasses';
 
 describe('textoReferenteA', () => {
@@ -226,5 +229,41 @@ describe('alunosComPlanoNaLinha', () => {
         { aluno_id: 4, situacao: 'bolsista', plano_aluno_id: 7 },
       ]),
     ).toEqual([2]);
+  });
+});
+
+describe('avisoCicloNoComprovante (ILU-126)', () => {
+  it('sem ciclo ou ciclo de 1 mês não avisa', () => {
+    expect(avisoCicloNoComprovante(null)).toBeNull();
+    expect(avisoCicloNoComprovante(undefined)).toBeNull();
+    expect(avisoCicloNoComprovante({ meses: 1 })).toBeNull();
+  });
+
+  it('ciclo de vários meses avisa que os próximos entram no dia 1º', () => {
+    const aviso = avisoCicloNoComprovante({ meses: 3 });
+    expect(aviso).toContain('3 meses do ciclo');
+    expect(aviso).toContain('dia 1º de cada mês');
+  });
+});
+
+describe('tooltipValorDancas (ILU-129)', () => {
+  it('cita o mês real de regra_danca_desde', () => {
+    expect(tooltipValorDancas('2026-12-01')).toContain('Meses anteriores a dezembro de 2026');
+  });
+  it('sem a data não cita mês', () => {
+    expect(tooltipValorDancas(null)).not.toContain('Meses anteriores');
+  });
+});
+
+describe('rotuloValorMulti (ILU-129)', () => {
+  it('mês antes da regra mostra a regra antiga', () => {
+    expect(rotuloValorMulti('2026-11', '2026-12-01')).toBe('2+ modalidades (regra antiga)');
+  });
+  it('mês da regra em diante mostra 2+ danças', () => {
+    expect(rotuloValorMulti('2026-12', '2026-12-01')).toBe('2+ danças');
+    expect(rotuloValorMulti('2027-01', '2026-12-01')).toBe('2+ danças');
+  });
+  it('sem a data mantém 2+ danças', () => {
+    expect(rotuloValorMulti('2026-11', undefined)).toBe('2+ danças');
   });
 });

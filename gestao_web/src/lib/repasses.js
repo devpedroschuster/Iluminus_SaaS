@@ -217,3 +217,36 @@ export function resultadoReprocessar(resultado, nome) {
     avisos: [resultado?.aviso, ...(resultado?.avisos ?? [])].filter(Boolean),
   };
 }
+
+/**
+ * ILU-126: aviso do comprovante quando o pagamento cobre um ciclo de vários
+ * meses à vista. A comissão é por aluno × modalidade × mês: na hora do
+ * pagamento só existem as do mês já aberto; as dos meses seguintes entram no
+ * dia 1º de cada mês (apuração diária). Sem ciclo de 2+ meses, null.
+ */
+export function avisoCicloNoComprovante(ciclo) {
+  const meses = Number(ciclo?.meses) || 0;
+  if (meses < 2) return null;
+  return `Este pagamento cobre os ${meses} meses do ciclo. Os repasses acima são só os do mês já aberto; os dos meses seguintes entram no dia 1º de cada mês.`;
+}
+
+/**
+ * ILU-129: texto do tooltip de "Valor por dança" com a data real em que a
+ * regra das 2+ danças passou a valer (`configuracoes_repasse.regra_danca_desde`,
+ * 'AAAA-MM-DD'). Sem a data, não cita mês.
+ */
+export function tooltipValorDancas(regraDesde) {
+  const base = 'Comissão do professor por modalidade de dança, por mês, quando o aluno tem duas ou mais modalidades de dança com professor.';
+  if (!regraDesde) return base;
+  return `${base} Meses anteriores a ${nomeDoMes(regraDesde.slice(0, 7)).toLowerCase()} seguem a regra antiga (qualquer 2+ modalidades).`;
+}
+
+/**
+ * ILU-129: rótulo do valor multi da prévia do mês 'AAAA-MM'. Meses anteriores
+ * a `regraDesde` seguem a regra antiga (qualquer 2+ modalidades). Sem a data
+ * (função antiga), mantém "2+ danças".
+ */
+export function rotuloValorMulti(mesAno, regraDesde) {
+  if (regraDesde && mesAno && mesAno < regraDesde.slice(0, 7)) return '2+ modalidades (regra antiga)';
+  return '2+ danças';
+}

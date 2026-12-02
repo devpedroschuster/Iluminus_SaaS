@@ -1879,9 +1879,12 @@ export default function PerfilAluno() {
     queryClient.invalidateQueries({ queryKey: ['aluno', id] });
     queryClient.invalidateQueries({ queryKey: ['aluno-planos', id] });
     queryClient.invalidateQueries({ queryKey: ['aluno-planos-aluno', id] });
+    queryClient.invalidateQueries({ queryKey: ['aluno-resumo-frequencia', id] });
+    // Plano e vencimento aparecem na lista de Alunos (staleTime de 5 min):
+    // ela ficava com "Sem Plano" depois de adicionar um plano (ILU-111).
+    queryClient.invalidateQueries({ queryKey: ['alunos'] });
     // A renovação cria a mensalidade do novo ciclo.
-    queryClient.invalidateQueries({ queryKey: ['financeiro'] });
-    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+    invalidarConsultasFinanceiras(queryClient);
   };
 
   // ILU-114: pausar/retomar mexe no vencimento, nas cobranças, na grade e nos

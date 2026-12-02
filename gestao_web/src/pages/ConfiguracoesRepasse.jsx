@@ -13,6 +13,7 @@ import {
   useConfiguracoesRepasse,
   useSalvarConfiguracoesRepasse,
 } from '../hooks/useConfiguracoesRepasse';
+import { tooltipValorDancas } from '../lib/repasses';
 
 // ─── CR1 FIX: soma-avulsa agora valida aula_avulsa igual ao soma-livre ────────
 const schema = yup.object().shape({
@@ -218,7 +219,7 @@ export default function ConfiguracoesRepasse() {
               name="valor_multi_modalidade"
               suffix="R$"
               icon={DollarSign}
-              tooltip="Comissão do professor por modalidade de dança, por mês, quando o aluno tem duas ou mais modalidades de dança com professor. Meses anteriores à mudança de 2026 seguem a regra antiga (qualquer 2+ modalidades)."
+              tooltip={tooltipValorDancas(configs?.regra_danca_desde)}
               error={errors.valor_multi_modalidade}
               register={register}
             />

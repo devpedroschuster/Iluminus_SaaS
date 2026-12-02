@@ -59,7 +59,7 @@ function ListaCobrancas({ periodoValido, cobrancas, carregando, desmarcadas, alt
   return (
     <div className="space-y-3 p-3 rounded-xl bg-warning-soft border border-warning/30">
       <div className="flex items-start gap-2 text-xs font-medium text-foreground">
-        <AlertTriangle size={14} className="shrink-0 mt-0.5 text-warning" />
+        <AlertTriangle size={14} className="shrink-0 mt-0.5 text-warning-soft-foreground" />
         <span>
           {cobrancas.length === 1
             ? '1 cobrança em aberto vence dentro da pausa e será removida.'

@@ -221,7 +221,7 @@ export default function ModalRenovarPlano({ isOpen, onClose, alunoId, planoAluno
               onClick={() => handleFormaRecebimentoChange('recorrente')}
               className={`py-2.5 rounded-xl border font-bold text-sm transition-colors ${
                 form.forma_recebimento === 'recorrente'
-                  ? 'border-primary bg-primary-soft text-primary'
+                  ? 'border-primary bg-primary-soft text-primary-text'
                   : 'border-border text-muted-foreground hover:border-primary/50'
               }`}
             >
@@ -232,7 +232,7 @@ export default function ModalRenovarPlano({ isOpen, onClose, alunoId, planoAluno
               onClick={() => handleFormaRecebimentoChange('a_vista')}
               className={`py-2.5 rounded-xl border font-bold text-sm transition-colors ${
                 form.forma_recebimento === 'a_vista'
-                  ? 'border-primary bg-primary-soft text-primary'
+                  ? 'border-primary bg-primary-soft text-primary-text'
                   : 'border-border text-muted-foreground hover:border-primary/50'
               }`}
             >

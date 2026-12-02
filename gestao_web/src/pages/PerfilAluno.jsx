@@ -161,7 +161,7 @@ function CardAcessoApp({ aluno, alunoId, queryClient }) {
     <Surface variant="card" padding="xl" className="space-y-5 md:col-span-2">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="font-black text-foreground flex items-center gap-2">
-          <KeyRound size={20} className="text-primary" /> Acesso ao app
+          <KeyRound size={20} className="text-primary-text" /> Acesso ao app
         </h3>
         <Badge tone={info.tone} variant="soft">{info.label}</Badge>
       </div>
@@ -651,13 +651,13 @@ function AbaAnamnese({ aluno, alunoId, queryClient, observacoesMedicas, setObser
       <Surface variant="card" padding="lg" className="bg-primary-soft border-primary/20 space-y-5">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h3 className="font-black text-primary mb-1">Ficha Médica Externa (Forms)</h3>
-            <p className="text-primary/70 text-sm leading-relaxed">
+            <h3 className="font-black text-primary-text mb-1">Ficha Médica Externa (Forms)</h3>
+            <p className="text-primary-text text-sm leading-relaxed">
               Link para o formulário de anamnese preenchido pelo aluno.
             </p>
           </div>
           <button onClick={() => setEditandoLink(v => !v)}
-            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-primary border border-primary/30 hover:bg-primary/10 transition-colors">
+            className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-primary-text border border-primary/30 hover:bg-primary/10 transition-colors">
             <Link2 size={13} />
             {editandoLink ? 'Cancelar' : (aluno?.link_anamnese ? 'Editar link' : 'Vincular link')}
           </button>
@@ -674,7 +674,7 @@ function AbaAnamnese({ aluno, alunoId, queryClient, observacoesMedicas, setObser
             )}
             {linkValido && (
               <div className="flex items-center gap-2 p-3 bg-muted rounded-xl text-xs font-medium text-muted-foreground border border-border">
-                <ExternalLink size={12} className="shrink-0 text-primary" />
+                <ExternalLink size={12} className="shrink-0 text-primary-text" />
                 <span className="truncate">{novoLink.trim()}</span>
               </div>
             )}
@@ -696,10 +696,10 @@ function AbaAnamnese({ aluno, alunoId, queryClient, observacoesMedicas, setObser
           aluno?.link_anamnese ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-center gap-2 p-3 bg-muted/60 rounded-xl text-xs font-medium text-muted-foreground border border-border">
-                <Link2 size={12} className="shrink-0 text-primary" />
+                <Link2 size={12} className="shrink-0 text-primary-text" />
                 <span className="truncate flex-1">{aluno.link_anamnese}</span>
                 <a href={aluno.link_anamnese} target="_blank" rel="noreferrer"
-                  className="shrink-0 text-primary hover:underline flex items-center gap-1">
+                  className="shrink-0 text-primary-text hover:underline flex items-center gap-1">
                   <ExternalLink size={12} /> Abrir
                 </a>
               </div>
@@ -859,7 +859,7 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
   if (erroLigadas) {
     return (
       <div className="flex items-start gap-3 p-4 rounded-2xl bg-destructive-soft border border-destructive/30 text-foreground max-w-3xl">
-        <AlertTriangle size={18} className="mt-0.5 shrink-0 text-destructive" />
+        <AlertTriangle size={18} className="mt-0.5 shrink-0 text-destructive-soft-foreground" />
         <p className="font-bold text-sm">Não foi possível carregar as modalidades do aluno. Recarregue a página e tente de novo.</p>
       </div>
     );
@@ -869,7 +869,7 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
     <div className="space-y-6 animate-in slide-in-from-bottom-4 max-w-3xl">
       {semPlano && (
         <div className="flex items-start gap-3 p-4 rounded-2xl bg-warning-soft border border-warning/30 text-foreground">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning" />
+          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning-soft-foreground" />
           <div>
             <p className="font-bold text-sm">Cadastre um plano antes de escolher as modalidades.</p>
             <p className="text-xs font-medium mt-0.5 text-foreground/80">
@@ -885,8 +885,8 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
         return (
           <Surface key={plano.id} variant="card" padding="md" className="bg-info-soft border-info/20">
             <div className="flex items-center gap-2 mb-3">
-              <Info size={18} className="text-info" />
-              <h4 className="font-black text-info-foreground text-sm">
+              <Info size={18} className="text-info-soft-foreground" />
+              <h4 className="font-black text-info-soft-foreground text-sm">
                 Regras do Plano: {rotuloPlanoAluno(plano, validos)}
               </h4>
             </div>
@@ -898,7 +898,7 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
                 return (
                   <span key={i} className={`border px-3 py-1.5 rounded-xl font-bold text-xs transition-colors
                     ${isFull
-                      ? 'bg-info text-info-foreground border-info'
+                      ? 'bg-info text-info-soft-foreground border-info'
                       : 'bg-background text-info border-info/30'}`}>
                     {limiteText} em {r.modalidade}
                     {isFull && <CheckCircle size={12} className="inline ml-1" />}
@@ -923,12 +923,12 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
             >
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-black text-foreground text-sm uppercase tracking-widest flex items-center gap-2">
-                  <BookOpen size={14} className="text-primary" />
+                  <BookOpen size={14} className="text-primary-text" />
                   {areaNome}
                   {isAreaBloqueada && <Lock size={13} className="text-muted-foreground" />}
                 </h4>
                 {regraUnica && regraUnica.limite !== 999 && (
-                  <span className="text-xs font-bold text-info bg-info-soft px-2 py-1 rounded-lg">
+                  <span className="text-xs font-bold text-info-soft-foreground bg-info-soft px-2 py-1 rounded-lg">
                     {usoDaArea(validos[0].id, areaNome)} / {regraUnica.limite} usados
                   </span>
                 )}
@@ -947,7 +947,7 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
                           ? 'bg-primary-soft border-primary/20'
                           : 'bg-background border-border hover:border-primary/30'}`}>
                       <div className="flex items-center justify-between">
-                        <span className={`text-sm font-bold ${isAtivo ? 'text-primary' : 'text-muted-foreground'}`}>
+                        <span className={`text-sm font-bold ${isAtivo ? 'text-primary-text' : 'text-muted-foreground'}`}>
                           {mod.nome}
                         </span>
                         <div className="flex items-center gap-2">
@@ -955,18 +955,18 @@ function AbaModalidades({ alunoId, queryClient, planosAluno }) {
                             type="button"
                             onClick={() => removeModalidade(mod.id)}
                             disabled={!isAtivo || carregando}
-                            className="w-7 h-7 flex items-center justify-center rounded-lg bg-background shadow-sm text-muted-foreground font-black hover:bg-destructive-soft hover:text-destructive disabled:opacity-30 disabled:shadow-none transition-colors"
+                            className="w-7 h-7 flex items-center justify-center rounded-lg bg-background shadow-sm text-muted-foreground font-black hover:bg-destructive-soft hover:text-destructive-soft-foreground disabled:opacity-30 disabled:shadow-none transition-colors"
                           >
                             −
                           </button>
-                          <span className={`font-black w-5 text-center text-sm ${isAtivo ? 'text-primary' : 'text-muted-foreground/40'}`}>
+                          <span className={`font-black w-5 text-center text-sm ${isAtivo ? 'text-primary-text' : 'text-muted-foreground/40'}`}>
                             {count}x
                           </span>
                           <button
                             type="button"
                             onClick={() => addModalidade(mod.id)}
                             disabled={!allowAdd || semPlano || carregando}
-                            className="w-7 h-7 flex items-center justify-center rounded-lg bg-background shadow-sm font-black transition-colors text-info hover:bg-info-soft disabled:opacity-30 disabled:shadow-none disabled:cursor-not-allowed"
+                            className="w-7 h-7 flex items-center justify-center rounded-lg bg-background shadow-sm font-black transition-colors text-info-soft-foreground hover:bg-info-soft disabled:opacity-30 disabled:shadow-none disabled:cursor-not-allowed"
                           >
                             +
                           </button>
@@ -1186,7 +1186,7 @@ function AbaAgendaFixa({ alunoId }) {
     <>
       <div className="space-y-6 animate-in slide-in-from-bottom-4">
         <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary-soft border border-primary/20">
-          <CalendarDays size={18} className="mt-0.5 shrink-0 text-primary" />
+          <CalendarDays size={18} className="mt-0.5 shrink-0 text-primary-text" />
           <div>
             <p className="font-bold text-sm text-foreground">Turmas Fixas</p>
             <p className="text-xs font-medium mt-0.5 text-muted-foreground">
@@ -1226,7 +1226,7 @@ function AbaAgendaFixa({ alunoId }) {
                     <h3 className="font-black text-foreground text-base leading-tight">{modNome}</h3>
                     {limite > 0 && (
                       <span className={`shrink-0 px-2.5 py-1 rounded-lg font-black text-[10px] uppercase tracking-wider
-                        ${isFull ? 'bg-warning-soft text-foreground' : 'bg-success-soft text-success'}`}>
+                        ${isFull ? 'bg-warning-soft text-foreground' : 'bg-success-soft text-success-soft-foreground'}`}>
                         {usado}/{limite}
                       </span>
                     )}
@@ -1305,7 +1305,7 @@ function AbaAgendaFixa({ alunoId }) {
                       onClick={() => toggleMatriculaFixa(aula)}
                       className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors
                         ${isMatriculado
-                          ? 'bg-destructive-soft text-destructive hover:bg-destructive hover:text-destructive-foreground'
+                          ? 'bg-destructive-soft text-destructive-soft-foreground hover:bg-destructive hover:text-destructive-foreground'
                           : 'bg-muted text-muted-foreground hover:bg-success hover:text-success-foreground'}`}
                       title={isMatriculado ? 'Remover da turma' : 'Matricular na turma'}
                     >
@@ -1604,7 +1604,7 @@ function ModalEditarHistoricoPlano({ registro, planosList, alunoId, queryClient,
           )}
           {form.status === 'ativo' && (
             <div className="flex items-start gap-2 p-3 rounded-xl bg-warning-soft border border-warning/30 text-xs font-medium text-foreground">
-              <AlertTriangle size={14} className="shrink-0 mt-0.5 text-warning" />
+              <AlertTriangle size={14} className="shrink-0 mt-0.5 text-warning-soft-foreground" />
               Marcar como ativo também atualizará o plano e datas do aluno.
             </div>
           )}
@@ -1629,11 +1629,11 @@ function ModalEditarHistoricoPlano({ registro, planosList, alunoId, queryClient,
 // reposições) do período do plano vigente.
 // ─────────────────────────────────────────────────────────────
 const ICON_TONE_FREQ = {
-  brand:   'bg-primary-soft text-primary',
-  info:    'bg-info-soft text-info',
-  success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-warning',
-  destructive: 'bg-destructive-soft text-destructive',
+  brand:   'bg-primary-soft text-primary-text',
+  info:    'bg-info-soft text-info-soft-foreground',
+  success: 'bg-success-soft text-success-soft-foreground',
+  warning: 'bg-warning-soft text-warning-soft-foreground',
+  destructive: 'bg-destructive-soft text-destructive-soft-foreground',
 };
 
 function CardMetricaFrequencia({ titulo, valor, subtitulo, icone, tone = 'brand' }) {
@@ -1774,7 +1774,7 @@ function AvisoPlanoPausado({ pausa, rotuloPlano, onRetomar, onAjustar }) {
       previsaoChegou ? 'bg-warning-soft border-warning/30' : 'bg-info-soft border-info/30'
     }`}>
       <div className="flex items-start gap-3 min-w-0">
-        <Pause size={18} className={`mt-0.5 shrink-0 ${previsaoChegou ? 'text-warning' : 'text-info'}`} />
+        <Pause size={18} className={`mt-0.5 shrink-0 ${previsaoChegou ? 'text-warning-soft-foreground' : 'text-info-soft-foreground'}`} />
         <div className="min-w-0">
           <p className="font-bold text-sm">
             {rotuloPlano ? `Plano ${rotuloPlano} pausado` : 'Plano pausado'} desde {formatarDataBR(pausa.data_inicio)}
@@ -2025,7 +2025,7 @@ export default function PerfilAluno() {
       {/* Aviso de histórico ausente: plano do aluno sem nenhum ciclo */}
       {planosSemCiclo.length > 0 && (
         <div className="flex items-start gap-3 p-4 rounded-2xl bg-warning-soft border border-warning/30 text-foreground">
-          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning" />
+          <AlertTriangle size={18} className="mt-0.5 shrink-0 text-warning-soft-foreground" />
           <div>
             <p className="font-bold text-sm">Histórico de plano não registrado</p>
             <p className="text-xs font-medium mt-0.5 text-foreground/80">
@@ -2079,7 +2079,7 @@ export default function PerfilAluno() {
             onClick={() => setAbaAtiva(aba.id)}
             className={`pb-4 flex items-center gap-2 font-bold transition-all whitespace-nowrap px-1 ${
               abaAtiva === aba.id
-                ? 'border-b-2 border-primary text-primary'
+                ? 'border-b-2 border-primary text-primary-text'
                 : 'text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -2094,7 +2094,7 @@ export default function PerfilAluno() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-in slide-in-from-bottom-4">
             <Surface variant="card" padding="xl" className="space-y-8">
               <h3 className="font-black text-foreground flex items-center gap-2">
-                <User size={20} className="text-primary" /> Informações Pessoais
+                <User size={20} className="text-primary-text" /> Informações Pessoais
               </h3>
               <div className="grid grid-cols-2 gap-8">
                 <LabelDado
@@ -2112,7 +2112,7 @@ export default function PerfilAluno() {
             </Surface>
             <Surface variant="card" padding="xl" className="space-y-8">
               <h3 className="font-black text-foreground flex items-center gap-2">
-                <MapPin size={20} className="text-primary" /> Contato e Localização
+                <MapPin size={20} className="text-primary-text" /> Contato e Localização
               </h3>
               <div className="grid grid-cols-1 gap-6">
                 <LabelDado titulo="E-mail"              valor={aluno?.email} />
@@ -2316,7 +2316,7 @@ export default function PerfilAluno() {
                               </button>
                               <button
                                 onClick={() => setConfirmDeleteId(p.id)}
-                                className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-destructive-soft hover:text-destructive transition-colors"
+                                className="w-8 h-8 rounded-xl flex items-center justify-center text-muted-foreground hover:bg-destructive-soft hover:text-destructive-soft-foreground transition-colors"
                                 title="Remover registro"
                               >
                                 <Trash2 size={15} />

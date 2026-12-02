@@ -121,7 +121,7 @@ export default function Planos() {
       {/* Formulário de criação */}
       <Surface variant="card" padding="lg" className="w-full">
         <h3 className="font-bold text-foreground mb-6 flex items-center gap-2">
-          <Package size={20} className="text-primary" /> Criar Novo Plano
+          <Package size={20} className="text-primary-text" /> Criar Novo Plano
         </h3>
 
         <form onSubmit={handleCriarPlano} className="space-y-4 w-full">
@@ -204,7 +204,7 @@ export default function Planos() {
             className="flex justify-between items-center hover:shadow-md hover:-translate-y-0.5 transition-all group"
           >
             <div className="flex items-center gap-4">
-              <div className="bg-primary-soft p-4 rounded-2xl text-primary shrink-0">
+              <div className="bg-primary-soft p-4 rounded-2xl text-primary-text shrink-0">
                 <Package size={24} />
               </div>
               <div>
@@ -236,7 +236,7 @@ export default function Planos() {
             <div className="flex items-center gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
               <button
                 onClick={() => abrirEdicao(plano)}
-                className="p-3 text-muted-foreground hover:text-info hover:bg-info-soft rounded-xl transition-all"
+                className="p-3 text-muted-foreground hover:text-info-soft-foreground hover:bg-info-soft rounded-xl transition-all"
                 title="Editar Plano"
               >
                 <Edit2 size={18} />
@@ -244,7 +244,7 @@ export default function Planos() {
               <button
                 onClick={() => { setPlanoParaExcluir(plano); modalExcluir.abrir(); }}
                 disabled={deletingId === plano.id}
-                className="p-3 text-muted-foreground hover:text-destructive hover:bg-destructive-soft rounded-xl transition-all"
+                className="p-3 text-muted-foreground hover:text-destructive-soft-foreground hover:bg-destructive-soft rounded-xl transition-all"
                 title="Excluir Plano"
               >
                 {deletingId === plano.id
@@ -408,7 +408,7 @@ function SeletorRegras({ regras, setRegras }) {
 
       <div className="grid grid-cols-5 gap-2 items-end bg-info-soft p-4 rounded-3xl border border-dashed border-info/20">
         <div className="col-span-2 space-y-1.5">
-          <label className="text-[9px] font-black text-info uppercase ml-2 block">Categoria</label>
+          <label className="text-[9px] font-black text-info-soft-foreground uppercase ml-2 block">Categoria</label>
           <Input
             as="select"
             value={mod}

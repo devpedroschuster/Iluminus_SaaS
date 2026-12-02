@@ -25,7 +25,7 @@ export function PushNotificationBanner() {
   return (
     <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
       <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-xl">
-        <Bell className="h-5 w-5 shrink-0 text-primary" />
+        <Bell className="h-5 w-5 shrink-0 text-primary-text" />
         <div className="flex-1 min-w-0">
           <p className="text-sm font-semibold text-foreground">Ativar notificações</p>
           <p className="text-xs text-muted-foreground">
@@ -34,7 +34,7 @@ export function PushNotificationBanner() {
           <button
             onClick={handleAtivar}
             disabled={carregando}
-            className="mt-2 text-xs font-bold text-primary hover:underline disabled:opacity-60"
+            className="mt-2 text-xs font-bold text-primary-text hover:underline disabled:opacity-60"
           >
             {carregando ? 'Ativando...' : 'Ativar agora'}
           </button>

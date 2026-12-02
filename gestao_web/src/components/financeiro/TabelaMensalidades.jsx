@@ -155,7 +155,7 @@ export default function TabelaMensalidades({ itens, mostrarAluno = false, acoes,
                         onClick={() => acoes.excluir(item)}
                         title="Excluir lançamento"
                         aria-label="Excluir lançamento"
-                        className="text-destructive hover:text-destructive hover:bg-destructive-soft"
+                        className="text-destructive-soft-foreground hover:text-destructive-soft-foreground hover:bg-destructive-soft"
                       >
                         <Trash2 size={15} />
                       </Button>

@@ -25,7 +25,7 @@ const CustomToolbar = (toolbar) => (
     <div className="flex items-center gap-2">
       <button
         onClick={() => toolbar.onNavigate('TODAY')}
-        className="px-5 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl font-bold text-sm transition-all flex items-center gap-2"
+        className="px-5 py-2.5 bg-primary/10 hover:bg-primary/20 text-primary-text rounded-xl font-bold text-sm transition-all flex items-center gap-2"
       >
         <CalendarIcon size={16} />
         Hoje

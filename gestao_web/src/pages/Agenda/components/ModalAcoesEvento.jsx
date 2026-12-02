@@ -74,7 +74,7 @@ export default function ModalAcoesEvento({
           role={aviso.nivel === 'erro' ? 'alert' : 'status'}
           className={`flex items-start gap-2 rounded-xl border p-3 text-xs font-medium ${
             aviso.nivel === 'erro'
-              ? 'border-destructive/30 bg-destructive-soft text-destructive'
+              ? 'border-destructive/30 bg-destructive-soft text-destructive-soft-foreground'
               : 'border-border bg-muted text-muted-foreground'
           }`}
         >
@@ -108,7 +108,7 @@ export default function ModalAcoesEvento({
             {evento.dadosOriginais.eh_recorrente && !evento.dadosOriginais.data_fim && (
               <Button
                 variant="ghost"
-                className="flex-1 bg-warning-soft text-warning hover:bg-warning/20"
+                className="flex-1 bg-warning-soft text-warning-soft-foreground hover:bg-warning/20"
                 onClick={() => onEncerrar(evento)}
               >
                 <Ban size={18} /> Cancelar Aula

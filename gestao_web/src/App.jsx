@@ -56,7 +56,7 @@ const resolverPerfilLayout = (perfil) => perfil;
 function Spinner() {
   return (
     <div className="h-screen w-screen flex items-center justify-center bg-background">
-      <RefreshCw className="animate-spin text-primary" size={48} />
+      <RefreshCw className="animate-spin text-primary-text" size={48} />
     </div>
   );
 }
@@ -79,7 +79,7 @@ const LayoutComSidebar = ({ perfil, nomeUsuario, tambemAluno }) => {
         {/* Header Superior Mobile */}
         <div className="md:hidden flex items-center justify-between bg-card border-b border-border p-4 shrink-0 z-10 shadow-sm transition-colors duration-300">
           <div>
-            <h2 className="text-xl font-black text-primary tracking-tight leading-none">Iluminus</h2>
+            <h2 className="text-xl font-black text-primary-text tracking-tight leading-none">Iluminus</h2>
             {resolverPerfilLayout(perfil) === 'professor' && (
               <p className="text-[11px] font-bold text-muted-foreground mt-0.5">Área do Professor</p>
             )}

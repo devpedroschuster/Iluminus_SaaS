@@ -140,7 +140,7 @@ export default function ModalReceberPagamento({ mensalidade, aberto, fechar, onS
         <div className="space-y-4">
           {resultado?.aviso && (
             <div className="flex items-start gap-2 rounded-xl bg-warning-soft border border-warning/20 p-3 text-xs text-foreground">
-              <AlertTriangle size={14} className="text-warning shrink-0 mt-0.5" />
+              <AlertTriangle size={14} className="text-warning-soft-foreground shrink-0 mt-0.5" />
               <p>{resultado.aviso}</p>
             </div>
           )}

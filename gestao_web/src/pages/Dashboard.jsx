@@ -66,14 +66,14 @@ function SecaoAviso({ tipo, icone, titulo, children }) {
     brand:   'border-l-4 border-primary bg-primary-soft',
   };
   const COR_ICONE = {
-    danger:  'text-destructive',
-    warning: 'text-warning',
-    success: 'text-success',
-    info:    'text-info',
-    brand:   'text-primary',
+    danger:  'text-destructive-soft-foreground',
+    warning: 'text-warning-soft-foreground',
+    success: 'text-success-soft-foreground',
+    info:    'text-info-soft-foreground',
+    brand:   'text-primary-text',
   };
-  // Âmbar sobre bg-warning-soft não tem contraste para texto; só o ícone fica âmbar.
-  const corTitulo = tipo === 'warning' ? 'text-foreground' : COR_ICONE[tipo];
+  // Os tokens -soft-foreground têm contraste de texto sobre o fundo -soft (ILU-112).
+  const corTitulo = COR_ICONE[tipo];
   return (
     <Surface variant="card" padding="none" className="overflow-hidden">
       <div className={`${ESTILOS[tipo]} px-5 py-4 flex items-center gap-3`}>
@@ -220,7 +220,7 @@ export default function Dashboard() {
         <div>
           <h1 className="text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-primary-soft flex items-center justify-center">
-              <Bell size={20} className="text-primary" />
+              <Bell size={20} className="text-primary-text" />
             </div>
             Painel de Avisos
           </h1>
@@ -240,7 +240,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <Surface variant="card" padding="lg" className="flex items-center gap-4">
           <div className="w-11 h-11 rounded-2xl bg-success-soft flex items-center justify-center shrink-0">
-            <Wallet size={20} className="text-success" />
+            <Wallet size={20} className="text-success-soft-foreground" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -256,7 +256,7 @@ export default function Dashboard() {
         {/* Alunos Ativos */}
         <Surface variant="card" padding="lg" className="flex items-center gap-4">
           <div className="w-11 h-11 rounded-2xl bg-brand-soft bg-primary-soft flex items-center justify-center shrink-0">
-            <Users size={20} className="text-primary" />
+            <Users size={20} className="text-primary-text" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -283,7 +283,7 @@ export default function Dashboard() {
 
         <Surface variant="card" padding="lg" className="flex items-center gap-4 col-span-2 md:col-span-1">
           <div className="w-11 h-11 rounded-2xl bg-destructive-soft flex items-center justify-center shrink-0">
-            <AlertCircle size={20} className="text-destructive" />
+            <AlertCircle size={20} className="text-destructive-soft-foreground" />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
@@ -479,7 +479,7 @@ export default function Dashboard() {
           <Surface variant="card" padding="lg">
             <div className="flex items-start gap-4">
               <div className="w-11 h-11 rounded-2xl bg-primary-soft flex items-center justify-center shrink-0">
-                <Wallet size={20} className="text-primary" />
+                <Wallet size={20} className="text-primary-text" />
               </div>
               <div className="flex-1">
                 <h3 className="font-black text-foreground text-sm">Resultado Financeiro</h3>
@@ -507,8 +507,8 @@ export default function Dashboard() {
         <div className="space-y-3 max-h-[60vh] overflow-y-auto pr-1 custom-scrollbar">
           <div className="bg-destructive-soft border border-destructive/20 p-4 rounded-2xl flex justify-between items-center mb-2">
             <div>
-              <p className="text-xs font-bold text-destructive">Total em atraso</p>
-              <h3 className="text-2xl font-black text-destructive">{formatarMoeda(inadimplenciaTotal)}</h3>
+              <p className="text-xs font-bold text-destructive-soft-foreground">Total em atraso</p>
+              <h3 className="text-2xl font-black text-destructive-soft-foreground">{formatarMoeda(inadimplenciaTotal)}</h3>
             </div>
             <div className="text-right">
               <p className="text-xs font-bold text-destructive">Alunos</p>

@@ -33,9 +33,9 @@ function statusBadge(status) {
 
 function KPICard({ icon, label, value, tone = 'neutral', loading }) {
   const toneClasses = {
-    brand: 'text-primary bg-primary-soft',
-    success: 'text-success bg-success-soft',
-    warning: 'text-warning bg-warning-soft',
+    brand: 'text-primary-text bg-primary-soft',
+    success: 'text-success-soft-foreground bg-success-soft',
+    warning: 'text-warning-soft-foreground bg-warning-soft',
     neutral: 'text-muted-foreground bg-muted',
   };
   return (
@@ -130,7 +130,7 @@ export default function ProfessorLeads() {
       {isError && (
         <Surface variant="card" className="flex items-center gap-3 p-5 border border-destructive/30 bg-destructive-soft">
           <div>
-            <p className="font-bold text-destructive text-sm">Erro ao carregar leads</p>
+            <p className="font-bold text-destructive-soft-foreground text-sm">Erro ao carregar leads</p>
             <p className="text-xs text-muted-foreground">
               {error?.message ?? 'Tente novamente em instantes.'}
             </p>

@@ -86,7 +86,7 @@ export default function ModalNovaAula({
           onClick={() => handleTipoChange(true)}
           className={`flex-1 py-3 rounded-xl text-xs font-black uppercase transition-all ${
             novaAula.ehRecorrente
-              ? 'bg-card shadow-sm text-primary'
+              ? 'bg-card shadow-sm text-primary-text'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -97,7 +97,7 @@ export default function ModalNovaAula({
           onClick={() => handleTipoChange(false)}
           className={`flex-1 py-3 rounded-xl text-xs font-black uppercase transition-all ${
             !novaAula.ehRecorrente
-              ? 'bg-card shadow-sm text-primary'
+              ? 'bg-card shadow-sm text-primary-text'
               : 'text-muted-foreground hover:text-foreground'
           }`}
         >
@@ -183,7 +183,7 @@ export default function ModalNovaAula({
             {modalidadeSugerida && (
               <div
                 role="status"
-                className="mt-2 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs font-medium text-warning"
+                className="mt-2 flex items-start gap-2 rounded-xl border border-warning/30 bg-warning-soft p-3 text-xs font-medium text-warning-soft-foreground"
               >
                 <AlertTriangle size={14} className="mt-0.5 shrink-0" />
                 <span className="flex-1">
@@ -208,7 +208,7 @@ export default function ModalNovaAula({
         <div className="grid grid-cols-2 gap-3">
           <label className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
             novaAula.espaco === 'funcional'
-              ? 'bg-warning-soft text-warning border-warning/20 shadow-sm'
+              ? 'bg-warning-soft text-warning-soft-foreground border-warning/20 shadow-sm'
               : 'border-border text-muted-foreground hover:bg-subtle'
           }`}>
             <input type="radio" name="espaco" value="funcional" className="sr-only"
@@ -218,7 +218,7 @@ export default function ModalNovaAula({
           </label>
           <label className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
             novaAula.espaco === 'danca'
-              ? 'bg-purple-soft text-purple border-purple/20 shadow-sm'
+              ? 'bg-purple-soft text-purple-soft-foreground border-purple/20 shadow-sm'
               : 'border-border text-muted-foreground hover:bg-subtle'
           }`}>
             <input type="radio" name="espaco" value="danca" className="sr-only"

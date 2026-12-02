@@ -654,7 +654,7 @@ export default function Presenca({ isAdmin = false }) {
                     <Clock size={22} className="text-primary-foreground" />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-0.5">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-primary-text mb-0.5">
                       Aula em andamento agora
                     </p>
                     <h2 className="text-xl font-black text-foreground">
@@ -774,8 +774,8 @@ export default function Presenca({ isAdmin = false }) {
               {agendadosDaAula.size > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 px-1">
-                    <Clock size={14} className="text-warning" />
-                    <p className="text-xs font-black uppercase tracking-widest text-warning">
+                    <Clock size={14} className="text-warning-soft-foreground" />
+                    <p className="text-xs font-black uppercase tracking-widest text-warning-soft-foreground">
                       Agendados — aguardando confirmação ({agendadosDaAula.size})
                     </p>
                   </div>
@@ -785,7 +785,7 @@ export default function Presenca({ isAdmin = false }) {
                       className="flex items-center justify-between w-full p-4 bg-warning-soft border border-warning/20 rounded-2xl"
                     >
                       <div className="flex items-center gap-3">
-                        <Clock className="text-warning shrink-0" size={22} />
+                        <Clock className="text-warning-soft-foreground shrink-0" size={22} />
                         <div>
                           <div className="flex items-center gap-2">
                             <p className="font-bold text-foreground">{aluno.nome_completo}</p>
@@ -794,7 +794,7 @@ export default function Presenca({ isAdmin = false }) {
                             )}
                             <Badge tone="warning" variant="soft" size="sm">Agendado</Badge>
                           </div>
-                          <p className="text-xs text-muted-foreground">{aluno.email}</p>
+                          <p className="text-xs text-foreground/80">{aluno.email}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -1097,7 +1097,7 @@ function BotaoAluno({ aluno, presente, isDaAula, aulaId, modalidadeId, loadingId
     return (
       <div className="flex items-center justify-between w-full p-4 bg-success-soft border border-success/20 rounded-2xl transition-all">
         <div className="flex items-center gap-3">
-          <CheckCircle2 className="text-success shrink-0" size={22} />
+          <CheckCircle2 className="text-success-soft-foreground shrink-0" size={22} />
           <div>
             <div className="flex items-center gap-2">
               <p className="font-bold text-foreground">{aluno.nome_completo}</p>
@@ -1119,7 +1119,7 @@ function BotaoAluno({ aluno, presente, isDaAula, aulaId, modalidadeId, loadingId
             onClick={() => onDesfazer(aluno)}
             disabled={!isAdmin}
             title={isAdmin ? 'Desfazer check-in' : 'Apenas administradores podem desfazer'}
-            className="text-[10px] font-black uppercase tracking-widest text-destructive/70 hover:text-destructive transition-colors px-2 py-1 rounded-lg hover:bg-destructive-soft disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+            className="text-[10px] font-black uppercase tracking-widest text-destructive-soft-foreground transition-colors px-2 py-1 rounded-lg hover:bg-destructive-soft disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
           >
             Desfazer
           </button>
@@ -1156,18 +1156,18 @@ function BotaoAluno({ aluno, presente, isDaAula, aulaId, modalidadeId, loadingId
       {carregando ? (
         <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin shrink-0" />
       ) : (
-        <UserCheck className="text-primary shrink-0" size={22} />
+        <UserCheck className="text-primary-text shrink-0" size={22} />
       )}
     </button>
   );
 }
 
 const ICON_TONE = {
-  brand:   'bg-primary-soft text-primary',
-  info:    'bg-info-soft text-info',
-  success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-warning',
-  purple:  'bg-purple-soft text-purple',
+  brand:   'bg-primary-soft text-primary-text',
+  info:    'bg-info-soft text-info-soft-foreground',
+  success: 'bg-success-soft text-success-soft-foreground',
+  warning: 'bg-warning-soft text-warning-soft-foreground',
+  purple:  'bg-purple-soft text-purple-soft-foreground',
   neutral: 'bg-muted text-muted-foreground',
 };
 

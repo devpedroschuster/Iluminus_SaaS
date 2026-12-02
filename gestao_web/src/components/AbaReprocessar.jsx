@@ -268,7 +268,7 @@ export default function AbaReprocessar({ mesAno }) {
     <div className="space-y-6">
       {/* Cabeçalho explicativo */}
       <Surface variant="subtle" className="border border-warning/20 bg-warning-soft p-4 rounded-2xl flex items-start gap-3">
-        <AlertTriangle size={18} className="text-warning shrink-0 mt-0.5" />
+        <AlertTriangle size={18} className="text-warning-soft-foreground shrink-0 mt-0.5" />
         <div>
           <p className="font-bold text-foreground text-sm">Quando usar esta aba?</p>
           <p className="text-sm text-foreground/80 mt-0.5">
@@ -292,7 +292,7 @@ export default function AbaReprocessar({ mesAno }) {
         <div className="p-6 border-b border-border bg-muted/30 flex items-center justify-between">
           <div>
             <h3 className="font-black text-foreground text-lg flex items-center gap-2">
-              <RefreshCw className="text-primary" size={20} />
+              <RefreshCw className="text-primary-text" size={20} />
               Mensalidades Pagas — {mesFormatado}
             </h3>
             {!loading && mensalidades.length > 0 && (

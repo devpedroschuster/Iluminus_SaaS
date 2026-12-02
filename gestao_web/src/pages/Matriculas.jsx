@@ -106,7 +106,7 @@ export default function Matriculas() {
                 <td className="px-4 md:px-6 py-3">
                   <Link
                     to={`/alunos/${aluno.id}`}
-                    className="font-bold text-foreground hover:text-primary hover:underline break-words"
+                    className="font-bold text-foreground hover:text-primary-text hover:underline break-words"
                   >
                     {aluno.nome_completo || 'Sem nome'}
                   </Link>
@@ -129,7 +129,7 @@ export default function Matriculas() {
     <div className="p-4 md:p-8 space-y-6 animate-in fade-in duration-500 max-w-3xl mx-auto">
       <div>
         <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-          <ClipboardList className="text-primary" size={32} /> Matrículas
+          <ClipboardList className="text-primary-text" size={32} /> Matrículas
         </h1>
         <p className="text-muted-foreground">últimos {dias} dias</p>
       </div>

@@ -85,14 +85,14 @@ export default function Login() {
         {/* Cabeçalho */}
         <div className="text-center mb-10">
           <div className="bg-orange-50 w-20 h-20 rounded-[30px] flex items-center justify-center mx-auto mb-6 transform rotate-3">
-            <LogIn className="text-primary" size={32} />
+            <LogIn className="text-primary-text" size={32} />
           </div>
           <h1 className="text-4xl font-black text-gray-800 tracking-tight mb-2">Iluminus</h1>
           <p className="text-gray-400 font-medium">Gestão de Espaço & Movimento</p>
         </div>
 
         {(contaDesativada || perfilNaoEncontrado) && (
-    <div className="p-4 rounded-2xl bg-destructive-soft border border-destructive/30 text-destructive text-sm font-medium">
+    <div className="p-4 rounded-2xl bg-destructive-soft border border-destructive/30 text-destructive-soft-foreground text-sm font-medium">
       {perfilNaoEncontrado
         ? 'Conta sem perfil configurado. Contate o suporte.'
         : 'Sua conta está desativada. Entre em contato com a gestão do espaço.'}
@@ -103,7 +103,7 @@ export default function Login() {
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-4">
             <div className="relative group">
-              <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary transition-colors" size={20} />
+              <Mail className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary-text transition-colors" size={20} />
               <input
                 type="email"
                 required
@@ -117,7 +117,7 @@ export default function Login() {
             </div>
 
             <div className="relative group">
-              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary transition-colors" size={20} />
+              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary-text transition-colors" size={20} />
               <input
                 type="password"
                 required
@@ -144,7 +144,7 @@ export default function Login() {
         <div className="mt-8 text-center">
           <button
             onClick={modalRecuperar.abrir}
-            className="text-sm font-bold text-gray-400 hover:text-primary transition-colors"
+            className="text-sm font-bold text-gray-400 hover:text-primary-text transition-colors"
           >
             Esqueceu sua senha?
           </button>
@@ -171,8 +171,8 @@ function RecuperarFormInterno({ onSubmit, loading }) {
   return (
     <div className="space-y-6 pt-2">
       <div className="bg-orange-50 p-4 rounded-2xl flex gap-3 border border-orange-100">
-        <AlertCircle className="text-primary shrink-0" size={20} />
-        <p className="text-xs text-primary font-bold leading-relaxed">
+        <AlertCircle className="text-primary-text shrink-0" size={20} />
+        <p className="text-xs text-primary-text font-bold leading-relaxed">
           Enviaremos um link seguro para você redefinir sua senha. Verifique também a caixa de Spam.
         </p>
       </div>

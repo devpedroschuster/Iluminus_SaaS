@@ -369,7 +369,7 @@ export default function Alunos() {
                               {aluno.nome_completo?.[0] ?? '?'}
                             </div>
                             <div>
-                              <p className="font-bold text-sm text-foreground leading-tight group-hover:text-primary transition-colors">
+                              <p className="font-bold text-sm text-foreground leading-tight group-hover:text-primary-text transition-colors">
                                 {aluno.nome_completo}
                               </p>
                               <p className="text-xs text-muted-foreground font-medium">
@@ -396,9 +396,9 @@ export default function Alunos() {
                           <div className="flex items-center gap-2">
                             <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full ${
                               statusInfo.tone === 'success'
-                                ? 'bg-success-soft text-success'
+                                ? 'bg-success-soft text-success-soft-foreground'
                                 : statusInfo.tone === 'destructive'
-                                ? 'bg-destructive-soft text-destructive'
+                                ? 'bg-destructive-soft text-destructive-soft-foreground'
                                 : 'bg-muted text-muted-foreground'
                             }`}>
                               <div className={`w-1.5 h-1.5 rounded-full ${
@@ -472,14 +472,14 @@ export default function Alunos() {
                           <div className="flex items-center justify-end gap-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 transition-opacity">
                             <button
                               onClick={() => navigate(`/alunos/${aluno.id}`)}
-                              className="p-2 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary-soft transition-colors"
+                              className="p-2 rounded-xl text-muted-foreground hover:text-primary-text hover:bg-primary-soft transition-colors"
                               title="Ver Perfil"
                             >
                               <Eye size={16} />
                             </button>
                             <button
                               onClick={() => navigate('/alunos/novo', { state: { alunoParaEditar: aluno } })}
-                              className="p-2 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary-soft transition-colors"
+                              className="p-2 rounded-xl text-muted-foreground hover:text-primary-text hover:bg-primary-soft transition-colors"
                               title="Editar"
                             >
                               <Edit2 size={16} />
@@ -488,8 +488,8 @@ export default function Alunos() {
                               onClick={() => { setAlunoSelecionado(aluno); modalBolsista.abrir(); }}
                               className={`p-2 rounded-xl transition-colors ${
                                 aluno.bolsista
-                                  ? 'text-primary bg-primary-soft hover:bg-primary-soft/70'
-                                  : 'text-muted-foreground hover:text-primary hover:bg-primary-soft'
+                                  ? 'text-primary-text bg-primary-soft hover:bg-primary-soft/70'
+                                  : 'text-muted-foreground hover:text-primary-text hover:bg-primary-soft'
                               }`}
                               title={aluno.bolsista ? 'Remover bolsa' : 'Marcar como bolsista'}
                             >
@@ -499,8 +499,8 @@ export default function Alunos() {
                               onClick={() => { setAlunoSelecionado(aluno); modalStatus.abrir(); }}
                               className={`p-2 rounded-xl transition-colors ${
                                 aluno.ativo
-                                  ? 'text-muted-foreground hover:text-warning hover:bg-warning-soft'
-                                  : 'text-muted-foreground hover:text-success hover:bg-success-soft'
+                                  ? 'text-muted-foreground hover:text-warning-soft-foreground hover:bg-warning-soft'
+                                  : 'text-muted-foreground hover:text-success-soft-foreground hover:bg-success-soft'
                               }`}
                               title={aluno.ativo ? 'Desativar' : 'Reativar'}
                             >
@@ -508,7 +508,7 @@ export default function Alunos() {
                             </button>
                             <button
                               onClick={() => { setAlunoSelecionado(aluno); modalExcluir.abrir(); }}
-                              className="p-2 rounded-xl text-muted-foreground hover:text-destructive hover:bg-destructive-soft transition-colors"
+                              className="p-2 rounded-xl text-muted-foreground hover:text-destructive-soft-foreground hover:bg-destructive-soft transition-colors"
                               title="Excluir permanentemente"
                             >
                               <Trash2 size={16} />

@@ -97,7 +97,7 @@ export default function ModalReverterOuExcluir({ mensalidade, modo, aberto, fech
   if (isError) {
     corpo = (
       <div className="flex items-start gap-2 p-3 rounded-xl bg-destructive-soft border border-destructive/30 text-sm font-medium text-foreground">
-        <AlertTriangle size={16} className="shrink-0 mt-0.5 text-destructive" />
+        <AlertTriangle size={16} className="shrink-0 mt-0.5 text-destructive-soft-foreground" />
         <span>Não foi possível carregar as comissões deste lançamento. Feche e tente de novo.</span>
       </div>
     );

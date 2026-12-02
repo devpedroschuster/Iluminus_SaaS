@@ -95,9 +95,9 @@ function exportarCSV(repasses, mesAno) {
 
 function KPICard({ icon, label, value, subtitle, tone = 'neutral', loading }) {
   const toneClasses = {
-    brand: 'text-primary bg-primary-soft',
-    success: 'text-success bg-success-soft',
-    warning: 'text-warning bg-warning-soft',
+    brand: 'text-primary-text bg-primary-soft',
+    success: 'text-success-soft-foreground bg-success-soft',
+    warning: 'text-warning-soft-foreground bg-warning-soft',
     neutral: 'text-muted-foreground bg-muted',
   };
   return (
@@ -233,9 +233,9 @@ export default function ProfessorComissoes() {
       {/* ── erro (R2) ──────────────────────────────────────────────────────── */}
       {isError && (
         <Surface variant="card" className="flex items-center gap-3 p-5 border border-destructive/30 bg-destructive-soft">
-          <AlertCircle size={20} className="text-destructive shrink-0" />
+          <AlertCircle size={20} className="text-destructive-soft-foreground shrink-0" />
           <div>
-            <p className="font-bold text-destructive text-sm">Erro ao carregar repasses</p>
+            <p className="font-bold text-destructive-soft-foreground text-sm">Erro ao carregar repasses</p>
             <p className="text-xs text-muted-foreground">
               {error?.message ?? 'Tente novamente em instantes.'}
             </p>

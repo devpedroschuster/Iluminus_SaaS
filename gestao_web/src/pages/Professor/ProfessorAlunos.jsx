@@ -271,7 +271,7 @@ export default function ProfessorAlunos() {
                         {aluno.email ? (
                           <a
                             href={`mailto:${aluno.email}`}
-                            className="text-xs text-primary hover:underline"
+                            className="text-xs text-primary-text hover:underline"
                             onClick={e => e.stopPropagation()}
                           >
                             {aluno.email}
@@ -303,7 +303,7 @@ export default function ProfessorAlunos() {
                           {aluno.telefone ? (
                             <a
                               href={`tel:${aluno.telefone}`}
-                              className="text-sm text-primary font-medium hover:underline"
+                              className="text-sm text-primary-text font-medium hover:underline"
                               onClick={e => e.stopPropagation()}
                             >
                               {aluno.telefone}
@@ -406,7 +406,7 @@ export default function ProfessorAlunos() {
                       {aluno.telefone && (
                         <a
                           href={`tel:${aluno.telefone}`}
-                          className="text-xs text-primary font-medium"
+                          className="text-xs text-primary-text font-medium"
                           onClick={e => e.stopPropagation()}
                         >
                           {aluno.telefone}

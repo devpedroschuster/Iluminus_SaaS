@@ -45,7 +45,7 @@ const schema = yup.object().shape({
 function Tooltip({ text }) {
   return (
     <span className="group relative inline-flex items-center cursor-help">
-      <Info size={13} className="text-muted-foreground/50 hover:text-primary transition-colors" />
+      <Info size={13} className="text-muted-foreground/50 hover:text-primary-text transition-colors" />
       <span className="
         pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-50
         w-56 rounded-xl bg-foreground/90 text-background text-[11px] font-medium leading-snug
@@ -104,7 +104,7 @@ function DivisaoSimulada({ valor, pctProf, pctCasa, rotulo }) {
 
   return (
     <div className="flex items-center gap-2 flex-wrap text-[11px] font-semibold text-muted-foreground bg-muted/40 rounded-xl px-3 py-2 mt-1">
-      <Calculator size={12} className="text-primary shrink-0" />
+      <Calculator size={12} className="text-primary-text shrink-0" />
       {rotulo ? (
         <span>{rotulo}</span>
       ) : (
@@ -165,7 +165,7 @@ export default function ConfiguracoesRepasse() {
   if (isLoading) {
     return (
       <div className="h-full w-full flex items-center justify-center p-20">
-        <RefreshCw className="animate-spin text-primary" size={40} />
+        <RefreshCw className="animate-spin text-primary-text" size={40} />
       </div>
     );
   }
@@ -202,7 +202,7 @@ export default function ConfiguracoesRepasse() {
         {/* Mensalidade */}
         <Surface variant="card" padding="lg" className="space-y-6">
           <h2 className="font-black text-foreground flex items-center gap-2 border-b border-border pb-4">
-            <Calculator className="text-primary" size={20} /> Valores de Mensalidade
+            <Calculator className="text-primary-text" size={20} /> Valores de Mensalidade
           </h2>
           <div className="grid grid-cols-1 gap-6">
             <Field
@@ -264,8 +264,8 @@ export default function ConfiguracoesRepasse() {
 
               {/* UX-06: aviso confirmando que o campo é ativo e aplicado pela engine */}
               <div className="flex items-start gap-2 p-3 rounded-xl bg-success-soft border border-success/20">
-                <CheckCircle2 size={13} className="text-success shrink-0 mt-0.5" />
-                <p className="text-[11px] text-success font-medium leading-snug">
+                <CheckCircle2 size={13} className="text-success-soft-foreground shrink-0 mt-0.5" />
+                <p className="text-[11px] text-success-soft-foreground font-medium leading-snug">
                   Aulas experimentais <strong>geram repasse ao professor</strong>. O valor e o percentual abaixo são usados pela engine no momento do pagamento.
                 </p>
               </div>

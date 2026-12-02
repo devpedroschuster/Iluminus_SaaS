@@ -310,9 +310,9 @@ export const montarInstrucoesAcesso = ({ nome, email, senha, origem, tipo }) => 
 };
 
 export const coresStatus = {
-  pago:     { bg: 'bg-success-soft', text: 'text-success' },
-  pendente: { bg: 'bg-warning-soft', text: 'text-warning' },
-  atrasado: { bg: 'bg-destructive-soft', text: 'text-destructive' },
-  ativo:    { bg: 'bg-success-soft', text: 'text-success' },
+  pago:     { bg: 'bg-success-soft', text: 'text-success-soft-foreground' },
+  pendente: { bg: 'bg-warning-soft', text: 'text-warning-soft-foreground' },
+  atrasado: { bg: 'bg-destructive-soft', text: 'text-destructive-soft-foreground' },
+  ativo:    { bg: 'bg-success-soft', text: 'text-success-soft-foreground' },
   inativo:  { bg: 'bg-muted', text: 'text-muted-foreground' },
 };

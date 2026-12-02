@@ -10,6 +10,7 @@ import { formatarMoeda, formatarData, valorDevidoMensalidade } from '../../lib/u
 import {
   comissaoMarcadaPorPadrao,
   rotuloMesReferencia,
+  rotuloMesDaComissao,
   rotuloFormaPagamento,
   mensagemErroLancamento,
 } from '../../lib/mensalidades';
@@ -109,7 +110,7 @@ export default function ModalReverterOuExcluir({ mensalidade, modo, aberto, fech
           <li key={c.id} className="space-y-2 p-3 rounded-xl bg-background border border-border">
             <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-foreground">
               <span>
-                {c.professor_nome || 'Professor'} — {c.modalidade || '—'} — {formatarMoeda(c.valor)} — {mesDaComissao(c)}
+                {c.professor_nome || 'Professor'} — {c.modalidade || '—'} — {formatarMoeda(c.valor)} — {rotuloMesDaComissao(c)}
               </span>
               {c.do_lote && <Badge tone="info" variant="soft">lote mensal</Badge>}
             </div>

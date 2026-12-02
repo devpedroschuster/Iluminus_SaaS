@@ -1,8 +1,8 @@
 -- Teste do valor da comissão regular por danças (ILU-128).
 --
 -- O que garante:
---   S1: configuracoes_repasse.regra_danca_desde existe (date) e está
---       preenchida com o 1º dia de um mês.
+--   S1: configuracoes_repasse.regra_danca_desde existe (date) e é
+--       2026-12-01 (o mês aprovado; ILU-129).
 --   D:  a partir de regra_danca_desde, valor_multi_modalidade só para as
 --       danças (toda área que não é 'Funcional', inclusive NULL e
 --       'Livre/Todos') de um aluno com 2+ danças distintas
@@ -88,8 +88,9 @@ BEGIN
       v_falhas := v_falhas || ('S1: coluna regra_danca_desde com tipo ' || coalesce(v_tipo, 'inexistente'));
     ELSE
       EXECUTE 'SELECT regra_danca_desde FROM configuracoes_repasse LIMIT 1' INTO v_d;
-      IF v_d IS NULL OR v_d <> date_trunc('month', v_d)::date THEN
-        v_falhas := v_falhas || ('S1: regra_danca_desde não é 1º dia de um mês: ' || coalesce(v_d::text, 'NULL'));
+      -- ILU-129: o mês aprovado (decisão de 2026-11-18), não só "um dia 1º".
+      IF v_d IS DISTINCT FROM DATE '2026-12-01' THEN
+        v_falhas := v_falhas || ('S1: regra_danca_desde deveria ser 2026-12-01: ' || coalesce(v_d::text, 'NULL'));
       END IF;
     END IF;
     RAISE EXCEPTION 'desfaz' USING ERRCODE = 'TR001';

@@ -147,6 +147,20 @@ export function rotuloMesReferencia(data) {
   return `${d.toLocaleString('pt-BR', { month: 'long' })}/${d.getFullYear()}`;
 }
 
+/**
+ * ILU-123: mês de uma comissão no diálogo de Reverter/Excluir. Quando a
+ * competência difere do mês de entrada (mês fechado empurrou a linha), diz o
+ * mês a que ela se refere — senão meses de uma integral que caíram no mesmo
+ * mês pareciam duplicados.
+ */
+export function rotuloMesDaComissao(c) {
+  if (!c?.data_referencia) return '—';
+  const entrada = rotuloMesReferencia(c.data_referencia);
+  const comp = typeof c.competencia === 'string' ? c.competencia.slice(0, 7) : '';
+  if (!comp || comp === c.data_referencia.slice(0, 7)) return entrada;
+  return `${entrada} (referente a ${rotuloMesReferencia(c.competencia)})`;
+}
+
 // Também as consultas da tela Comissões (receber, reverter e excluir mudam
 // os repasses dos professores) e as do Resultado Financeiro, que lê as
 // mensalidades.

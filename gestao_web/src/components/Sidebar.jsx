@@ -6,7 +6,7 @@ import {
   Clock, Bell, Percent, DollarSign, Gift, TableConfigIcon,
   CreditCard, UserPlus, ClipboardList, GraduationCap
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { sairDesteAparelho } from '../lib/sair';
 import ThemeToggle from './ui/ThemeToggle';
 import { usePWA } from '../hooks/usePWA';
 import { showToast } from './shared/showToast';
@@ -31,7 +31,7 @@ function Sidebar({ perfil, nomeUsuario, tambemAluno = false, menuAberto, setMenu
 
   async function handleLogout() {
     try {
-      await supabase.auth.signOut();
+      await sairDesteAparelho();
       Object.keys(localStorage)
         .filter(key => key.startsWith('supabase.'))
         .forEach(key => localStorage.removeItem(key));

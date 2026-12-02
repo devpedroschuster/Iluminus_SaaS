@@ -250,7 +250,8 @@ function ModalEditarCadastro({ aluno, alunoId, queryClient, onClose }) {
       onClose();
     } catch (err) {
       console.error('[PerfilAluno] Erro ao salvar cadastro:', err);
-      showToast.error('Erro ao salvar. Tente novamente.');
+      // ILU-90: e-mail em uso / troca do e-mail de login recusada.
+      showToast.error(err?.mensagemUsuario || 'Erro ao salvar. Tente novamente.');
     } finally {
       setSalvando(false);
     }

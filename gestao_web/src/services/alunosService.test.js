@@ -501,3 +501,90 @@ describe('alunosService — planos do aluno nas telas (ILU-127 6)', () => {
     });
   });
 });
+
+// ILU-90: trocar o e-mail de aluno com login muda também o e-mail de acesso.
+describe('alunosService.atualizar — e-mail do login (ILU-90)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    supabase.from.mockReset();
+  });
+
+  function mockAlunoAtual(atual) {
+    const leitura = criarQueryMock({ data: atual, error: null });
+    const escrita = criarQueryMock({ data: { id: 7 }, error: null });
+    supabase.from.mockReturnValueOnce(leitura.query).mockReturnValueOnce(escrita.query);
+    return { leitura, escrita };
+  }
+
+  it('aluno com login e e-mail novo: troca pelo servidor e não regrava o e-mail', async () => {
+    const { escrita } = mockAlunoAtual({ email: 'antigo@exemplo.com', auth_id: 'u1', role: 'aluno' });
+    supabase.functions.invoke.mockResolvedValue({ data: { email: 'novo@exemplo.com' }, error: null });
+
+    await alunosService.atualizar(7, { email: ' Novo@Exemplo.com ', telefone: '1' });
+
+    expect(supabase.functions.invoke).toHaveBeenCalledWith('criar_usuario', {
+      body: { acao: 'trocar_email', aluno_id: 7, email: 'novo@exemplo.com' },
+    });
+    expect(escrita.chamadas).toContainEqual(['update', { telefone: '1' }]);
+  });
+
+  it('mesmo e-mail (só caixa diferente): não chama o servidor', async () => {
+    const { escrita } = mockAlunoAtual({ email: 'aluna@exemplo.com', auth_id: 'u1', role: 'aluno' });
+
+    await alunosService.atualizar(7, { email: 'Aluna@Exemplo.com' });
+
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(escrita.chamadas).toContainEqual(['update', { email: 'Aluna@Exemplo.com' }]);
+  });
+
+  it('aluno sem login: grava só o cadastro', async () => {
+    const { escrita } = mockAlunoAtual({ email: 'a@exemplo.com', auth_id: null, role: 'aluno' });
+
+    await alunosService.atualizar(7, { email: 'b@exemplo.com' });
+
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+    expect(escrita.chamadas).toContainEqual(['update', { email: 'b@exemplo.com' }]);
+  });
+
+  it('aluno com login não pode ficar sem e-mail', async () => {
+    mockAlunoAtual({ email: 'a@exemplo.com', auth_id: 'u1', role: 'aluno' });
+
+    await expect(alunosService.atualizar(7, { email: null })).rejects.toMatchObject({
+      mensagemUsuario: expect.stringContaining('não pode ficar vazio'),
+    });
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  });
+
+  it('e-mail em uso: repassa a mensagem do servidor e não grava o resto', async () => {
+    const { escrita } = mockAlunoAtual({ email: 'a@exemplo.com', auth_id: 'u1', role: 'aluno' });
+    supabase.functions.invoke.mockResolvedValue({
+      data: null,
+      error: { name: 'FunctionsHttpError', context: { json: async () => ({ error: 'Este e-mail já é usado por outro acesso (aluno ou professor).' }) } },
+    });
+
+    await expect(alunosService.atualizar(7, { email: 'b@exemplo.com', telefone: '1' })).rejects.toMatchObject({
+      mensagemUsuario: 'Este e-mail já é usado por outro acesso (aluno ou professor).',
+    });
+    expect(escrita.chamadas).toEqual([]);
+  });
+
+  it('sem o campo e-mail: não consulta o login', async () => {
+    const escrita = criarQueryMock({ data: { id: 7 }, error: null });
+    supabase.from.mockReturnValueOnce(escrita.query);
+
+    await alunosService.atualizar(7, { link_anamnese: 'x' });
+
+    expect(supabase.from).toHaveBeenCalledTimes(1);
+    expect(supabase.functions.invoke).not.toHaveBeenCalled();
+  });
+
+  it('e-mail duplicado no cadastro (aluno sem login) vira mensagem amigável', async () => {
+    const leitura = criarQueryMock({ data: { email: null, auth_id: null, role: 'aluno' }, error: null });
+    const escrita = criarQueryMock({ data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "unique_email"' } });
+    supabase.from.mockReturnValueOnce(leitura.query).mockReturnValueOnce(escrita.query);
+
+    await expect(alunosService.atualizar(7, { email: 'b@exemplo.com' })).rejects.toMatchObject({
+      mensagemUsuario: 'Este e-mail já está cadastrado para outro aluno.',
+    });
+  });
+});

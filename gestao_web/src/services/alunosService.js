@@ -20,7 +20,7 @@ function escaparValorFiltroOr(valor) {
 // só entrega um FunctionsHttpError — a mensagem real do servidor (ex.: "Este
 // e-mail já possui um acesso.") fica no corpo da resposta e era trocada por
 // um genérico "Falha na comunicação".
-async function invocarCriarUsuario(body) {
+async function chamarCriarUsuario(body) {
   const { data, error } = await supabase.functions.invoke('criar_usuario', { body });
   if (error) {
     let mensagem = null;
@@ -32,8 +32,51 @@ async function invocarCriarUsuario(body) {
     throw new Error(mensagem || 'Falha na comunicação com o servidor seguro.');
   }
   if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+async function invocarCriarUsuario(body) {
+  const data = await chamarCriarUsuario(body);
   if (!data?.senha_temporaria) throw new Error('O servidor não devolveu a senha provisória.');
   return { email: data.email, senha: data.senha_temporaria };
+}
+
+// Erro com texto pronto para o usuário (a tela mostra `mensagemUsuario` no
+// lugar do genérico "Erro ao salvar").
+function erroParaUsuario(mensagem) {
+  const erro = new Error(mensagem);
+  erro.mensagemUsuario = mensagem;
+  return erro;
+}
+
+export const MSG_EMAIL_EM_USO = 'Este e-mail já está cadastrado para outro aluno.';
+
+// ILU-90: quando o e-mail de um aluno que já tem login muda, o login
+// (auth.users.email) precisa mudar junto — senão o aluno entra com um e-mail
+// e vê outro, e a recuperação de senha vai para o antigo. A troca passa pela
+// Edge Function (só admin), que muda o login e o cadastro e trata e-mail em
+// uso. Devolve true se trocou pelo servidor.
+async function trocarEmailDoLoginSePreciso(id, emailInformado) {
+  const { data: atual, error } = await supabase
+    .from('alunos')
+    .select('email, auth_id, role')
+    .eq('id', id)
+    .single();
+  if (error) throw error;
+  if (!atual?.auth_id || atual.role !== 'aluno') return false;
+
+  const emailNovo = String(emailInformado ?? '').trim().toLowerCase();
+  if (emailNovo === String(atual.email ?? '').trim().toLowerCase()) return false;
+  if (!emailNovo) {
+    throw erroParaUsuario('Este aluno tem acesso ao app: o e-mail não pode ficar vazio.');
+  }
+
+  try {
+    await chamarCriarUsuario({ acao: 'trocar_email', aluno_id: id, email: emailNovo });
+  } catch (e) {
+    throw erroParaUsuario(e.message);
+  }
+  return true;
 }
 
 export const AVISO_CICLO_A_VISTA_SEM_COBRANCA =
@@ -123,14 +166,27 @@ export const alunosService = {
 
   async atualizar(id, dados) {
     try {
+      let campos = dados;
+      if (Object.prototype.hasOwnProperty.call(dados, 'email')) {
+        const trocouPeloServidor = await trocarEmailDoLoginSePreciso(id, dados.email);
+        // O servidor já gravou o e-mail (normalizado) no cadastro.
+        if (trocouPeloServidor) {
+          campos = { ...dados };
+          delete campos.email;
+        }
+      }
+
       const { data, error } = await supabase
         .from('alunos')
-        .update(dados)
+        .update(campos)
         .eq('id', id)
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        if (error.code === '23505' && /email/i.test(error.message ?? '')) throw erroParaUsuario(MSG_EMAIL_EM_USO);
+        throw error;
+      }
       return data;
     } catch (error) {
       console.error('[alunosService.atualizar]', error);

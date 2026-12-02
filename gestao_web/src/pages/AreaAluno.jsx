@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import { sairDesteAparelho } from '../lib/sair';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw, Camera, CalendarDays, User, CreditCard, LogOut, Calendar } from 'lucide-react';
 import { showToast } from '../components/shared/showToast';
@@ -154,7 +155,7 @@ export default function AreaAluno() {
   };
 
   const doLogout = async () => {
-    await supabase.auth.signOut();
+    await sairDesteAparelho();
     queryClient.clear();
     navigate('/');
   };

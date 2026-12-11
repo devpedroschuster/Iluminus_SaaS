@@ -61,12 +61,20 @@ function comLigacaoAoCiclo(resultado, ligacao) {
 }
 
 export const financeiroService = {
+  /**
+   * Lançamentos do mês [inicio, fim] da tela Financeiro: os pagos entram no
+   * mês em que foram pagos (data_pagamento) e os em aberto no mês do
+   * vencimento. Pagos antigos sem data de pagamento ficam no vencimento.
+   */
   async listarMensalidades(inicio, fim) {
   const { data, error } = await supabase
     .from('mensalidades')
     .select(SELECT_MENSALIDADE)
-    .gte('data_vencimento', inicio)
-    .lte('data_vencimento', fim)
+    .or([
+      `and(status.eq.pago,data_pagamento.gte.${inicio},data_pagamento.lte.${fim})`,
+      `and(status.eq.pago,data_pagamento.is.null,data_vencimento.gte.${inicio},data_vencimento.lte.${fim})`,
+      `and(status.neq.pago,data_vencimento.gte.${inicio},data_vencimento.lte.${fim})`,
+    ].join(','))
     .order('data_vencimento', { ascending: true });
 
   if (error) throw error;

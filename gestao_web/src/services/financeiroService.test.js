@@ -16,6 +16,23 @@ describe('financeiroService (cobranças do aluno e lançamentos em aberto)', () 
     expect(financeiroService.gerarMensalidades).toBeUndefined();
   });
 
+  it('listarMensalidades põe os pagos no mês do pagamento e os em aberto no do vencimento', async () => {
+    const linhas = [{ id: 1 }];
+    const { query, chamadas } = criarQueryMock({ data: linhas, error: null });
+    supabase.from.mockReturnValue(query);
+
+    const resultado = await financeiroService.listarMensalidades('2026-12-01', '2026-12-31');
+
+    expect(supabase.from).toHaveBeenCalledWith('mensalidades');
+    expect(chamadas).toContainEqual(['or',
+      'and(status.eq.pago,data_pagamento.gte.2026-12-01,data_pagamento.lte.2026-12-31),'
+      + 'and(status.eq.pago,data_pagamento.is.null,data_vencimento.gte.2026-12-01,data_vencimento.lte.2026-12-31),'
+      + 'and(status.neq.pago,data_vencimento.gte.2026-12-01,data_vencimento.lte.2026-12-31)']);
+    // Sem filtro solto de vencimento: ele tiraria do mês um pago adiantado.
+    expect(chamadas.some(([m]) => m === 'gte' || m === 'lte')).toBe(false);
+    expect(resultado).toEqual(linhas);
+  });
+
   it('listarMensalidadesDoAluno filtra por aluno, sem filtro de data', async () => {
     const linhas = [{ id: 1 }];
     const { query, chamadas } = criarQueryMock({ data: linhas, error: null });

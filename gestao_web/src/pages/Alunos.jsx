@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Search, UserPlus, Edit2, ShieldAlert, Trash2,
   Calendar, Eye, ChevronLeft, ChevronRight, GraduationCap,
@@ -7,6 +8,8 @@ import {
 import { alunosService } from '../services/alunosService';
 import { statusAcessoApp, STATUS_ACESSO_APP, hojeBrasilia } from '../lib/utils';
 import { situacaoAluno, planosValidos, rotuloPlanoAluno } from '../lib/planosAluno';
+import { consultasAfetadasPelaPausa } from '../lib/pausaPlano';
+import { useSelosPagamento } from '../hooks/useARegistrar';
 import { useDebounce } from '../hooks/useDebounce';
 import { useAlunos, PAGE_SIZE } from '../hooks/useAlunos';
 import Surface from '../components/ui/Surface';
@@ -146,6 +149,8 @@ export default function Alunos() {
   );
 
   const hoje = hojeBrasilia();
+  const queryClient = useQueryClient();
+  const { seloDo, erro: erroSelos } = useSelosPagamento();
 
   // Cálculo do intervalo exibido na barra de paginação
   const inicioRegistro = total === 0 ? 0 : (pagina - 1) * PAGE_SIZE + 1;
@@ -160,12 +165,15 @@ export default function Alunos() {
       await alunosService.alterarStatus(alunoSelecionado.id, novoStatus);
       showToast.success(`Aluno ${novoStatus ? 'reativado' : 'desativado'} com sucesso!`);
       modalStatus.fechar();
+      // Desativar tira o aluno da grade e cancela reservas: as mesmas telas da pausa.
+      consultasAfetadasPelaPausa(String(alunoSelecionado.id))
+        .forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
       refetch();
     } catch (err) {
       console.error('[Alunos] alternarStatus:', err);
       showToast.error('Erro ao alterar status.');
     }
-  }, [alunoSelecionado, modalStatus, refetch]);
+  }, [alunoSelecionado, modalStatus, refetch, queryClient]);
 
   const excluirAluno = useCallback(async () => {
     if (!alunoSelecionado) return;
@@ -294,6 +302,12 @@ export default function Alunos() {
         </div>
       </Surface>
 
+      {erroSelos && (
+        <p className="text-sm font-medium text-warning-soft-foreground">
+          Não foi possível conferir os pagamentos: a lista mostra só o prazo dos planos.
+        </p>
+      )}
+
       {/* Tabela */}
       <Surface variant="card" padding="none" className="overflow-hidden">
         {loading ? (
@@ -333,6 +347,7 @@ export default function Alunos() {
                     const situacaoPrincipal = situacaoAluno(aluno.planos_aluno, hoje);
                     const planoPrincipal = situacaoPrincipal?.plano;
                     const vencimento = calcularStatusVencimento(planoPrincipal?.data_fim, hoje);
+                    const selo = aluno.role === 'aluno' ? seloDo(aluno.id) : null;
                     const validosDoAluno = planosValidos(aluno.planos_aluno, hoje);
                     const rotuloPrincipal = planoPrincipal ? rotuloPlanoAluno(planoPrincipal, validosDoAluno) : '';
 
@@ -439,7 +454,8 @@ export default function Alunos() {
                             </div>
                           ) : (
                             <div className="flex flex-col gap-0.5">
-                              <Badge tone={vencimento.tone} variant="soft">
+                              {/* Prazo do plano em dia não é pagamento em dia: sem o verde. */}
+                              <Badge tone={selo && vencimento.tone === 'success' ? 'neutral' : vencimento.tone} variant="soft">
                                 {vencimento.label}
                               </Badge>
                               {vencimento.dias !== null && (
@@ -464,6 +480,9 @@ export default function Alunos() {
                                 <span className="text-[10px] font-bold text-muted-foreground">{rotuloPrincipal}</span>
                               )}
                             </div>
+                          )}
+                          {selo && (
+                            <Badge tone={selo.tone} variant="soft" className="mt-1.5 text-[10px]">{selo.rotulo}</Badge>
                           )}
                         </td>
 
@@ -579,8 +598,8 @@ export default function Alunos() {
         titulo={alunoSelecionado?.ativo ? 'Desativar Aluno' : 'Reativar Aluno'}
         mensagem={
           alunoSelecionado?.ativo
-            ? `Deseja desativar ${alunoSelecionado?.nome_completo}? O acesso será revogado.`
-            : `Deseja reativar ${alunoSelecionado?.nome_completo}? O acesso será restaurado.`
+            ? `Deseja desativar ${alunoSelecionado?.nome_completo}? O acesso será revogado, os horários da grade fixa serão removidos e as reservas futuras, canceladas.`
+            : `Deseja reativar ${alunoSelecionado?.nome_completo}? O acesso será restaurado. Os horários da grade fixa não voltam: escolha de novo no perfil.`
         }
         textoConfirmar={alunoSelecionado?.ativo ? 'Desativar' : 'Reativar'}
         tipo={alunoSelecionado?.ativo ? 'danger' : 'success'}

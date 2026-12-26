@@ -578,3 +578,42 @@ describe('financeiroService.listarModalidadesDoAluno (ILU-127 6)', () => {
     expect(r).toHaveLength(2);
   });
 });
+
+describe('financeiroService — meses a registrar', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('listarARegistrar chama a RPC para todos ou para um aluno', async () => {
+    supabase.rpc.mockResolvedValue({ data: [{ aluno_id: 7 }], error: null });
+    expect(await financeiroService.listarARegistrar()).toEqual([{ aluno_id: 7 }]);
+    expect(supabase.rpc).toHaveBeenLastCalledWith('listar_mensalidades_a_registrar', { p_aluno_id: null });
+    await financeiroService.listarARegistrar('7');
+    expect(supabase.rpc).toHaveBeenLastCalledWith('listar_mensalidades_a_registrar', { p_aluno_id: 7 });
+  });
+
+  it('dispensarMes e desfazerDispensa mandam plano, mês e motivo', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: null });
+    await financeiroService.dispensarMes('pa-1', '2026-12-01', 'viagem');
+    expect(supabase.rpc).toHaveBeenLastCalledWith('dispensar_mensalidade', {
+      p_plano_aluno_id: 'pa-1', p_competencia: '2026-12-01', p_motivo: 'viagem',
+    });
+    await financeiroService.desfazerDispensa('pa-1', '2026-12-01');
+    expect(supabase.rpc).toHaveBeenLastCalledWith('desfazer_dispensa_mensalidade', {
+      p_plano_aluno_id: 'pa-1', p_competencia: '2026-12-01',
+    });
+  });
+
+  it('erro da RPC sobe', async () => {
+    supabase.rpc.mockResolvedValue({ data: null, error: new Error('sem permissão') });
+    await expect(financeiroService.listarARegistrar()).rejects.toThrow('sem permissão');
+    await expect(financeiroService.dispensarMes('pa-1', '2026-12-01', 'x')).rejects.toThrow('sem permissão');
+  });
+
+  it('listarPlanosAtrasados: só cobrança de plano, em aberto e vencida antes de hoje', async () => {
+    const { query, chamadas } = criarQueryMock({ data: [{ aluno_id: 7, plano_aluno_id: 'pa-1' }], error: null });
+    supabase.from.mockReturnValue(query);
+    expect(await financeiroService.listarPlanosAtrasados('2026-12-26')).toHaveLength(1);
+    expect(chamadas).toContainEqual(['in', 'tipo_aula', ['regular', 'plano_livre']]);
+    expect(chamadas).toContainEqual(['in', 'status', ['pendente', 'atrasado']]);
+    expect(chamadas).toContainEqual(['lt', 'data_vencimento', '2026-12-26']);
+  });
+});

@@ -104,7 +104,8 @@ export function consultasAfetadasPelaPausa(alunoId) {
   return [
     ...['aluno', 'aluno-planos', 'aluno-planos-aluno', 'aluno-pausas', 'aluno-resumo-frequencia', 'aluno-cobrancas-em-aberto']
       .map((chave) => [chave, alunoId]),
-    ...['agenda', 'matriculas-fixas', 'financeiro', 'dashboard', 'alunos', 'notificacoes-gerais']
+    ...['agenda', 'matriculas-fixas', 'financeiro', 'dashboard', 'alunos', 'notificacoes-gerais',
+      'a-registrar', 'planos-com-atraso']
       .map((chave) => [chave]),
   ];
 }

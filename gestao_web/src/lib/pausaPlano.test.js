@@ -21,6 +21,8 @@ describe('consultasAfetadasPelaPausa', () => {
     expect(chaves).toContainEqual(['aluno-planos-aluno', '7']);
     expect(chaves).toContainEqual(['financeiro']);
     expect(chaves).toContainEqual(['notificacoes-gerais']);
+    expect(chaves).toContainEqual(['a-registrar']);
+    expect(chaves).toContainEqual(['planos-com-atraso']);
   });
 });
 

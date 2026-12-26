@@ -10,6 +10,7 @@ import { planosValidos, planoSugerido, rotuloPlanoAluno } from '../lib/planosAlu
 import { showToast } from './shared/showToast';
 import { formatarMoeda, hojeBrasilia, valorDevidoMensalidade } from '../lib/utils';
 import { invalidarConsultasFinanceiras, mensagemErroLancamento, ErroLancamento } from '../lib/mensalidades';
+import { rotuloMesCurto } from '../lib/aRegistrar';
 import { valorDoCiclo } from '../lib/repasses';
 import CoberturaDoCiclo from './financeiro/CoberturaDoCiclo';
 import { useCoberturaDoCiclo } from './financeiro/useCoberturaDoCiclo';
@@ -65,7 +66,12 @@ function getInitialForm() {
   };
 }
 
-export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSucesso, alunoFixo }) {
+/**
+ * `inicial` (com `alunoFixo`): uma linha de "a registrar". O formulário abre
+ * com o plano, o vencimento e o valor dela, preso a esse plano do aluno, e não
+ * escolhe sozinho uma cobrança em aberto (seria a de outro mês).
+ */
+export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSucesso, alunoFixo, inicial = null }) {
   const queryClient = useQueryClient();
   const [alunos, setAlunos] = useState([]);
   const [planos, setPlanos] = useState([]);
@@ -94,9 +100,9 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
     enabled: isOpen && cobrancaDePlano && !!alunoIdAtual,
   });
   const validosDoAluno = planosValidos(planosDoAluno, hojeBrasilia());
-  const precisaEscolherPlano = cobrancaDePlano && validosDoAluno.length > 1;
+  const precisaEscolherPlano = cobrancaDePlano && !inicial && validosDoAluno.length > 1;
   const planoAlunoId = cobrancaDePlano
-    ? planoSugerido(validosDoAluno, planoAlunoEscolhido || null)
+    ? inicial?.plano_aluno_id ?? planoSugerido(validosDoAluno, planoAlunoEscolhido || null)
     : null;
   const bloqueadoPorPlanos = cobrancaDePlano && !!alunoIdAtual && (carregandoPlanosDoAluno || erroPlanosDoAluno);
   const linhaDoPlanoAluno = validosDoAluno.find(p => String(p.id) === String(planoAlunoId));
@@ -112,7 +118,9 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
   // inteiro (à vista). O ciclo é o do vencimento da cobrança quitada ou, num
   // lançamento novo, o da data de vencimento informada.
   const precoDoPlano = Number(planos.find(p => String(p.id) === String(form.plano_id))?.preco);
-  const valorDoMes = cobrancaParaQuitar ? valorDevidoMensalidade(cobrancaParaQuitar) : (precoDoPlano || '');
+  // No "a registrar", o mês vale o combinado no ciclo, não o preço do plano.
+  const valorCombinado = inicial && String(form.plano_id) === String(inicial.plano_id) ? inicial.valor : null;
+  const valorDoMes = cobrancaParaQuitar ? valorDevidoMensalidade(cobrancaParaQuitar) : (valorCombinado ?? (precoDoPlano || ''));
   const cobertura = useCoberturaDoCiclo({
     alunoId: alunoFixo?.id ?? form.aluno_id,
     vencimento: cobrancaParaQuitar ? cobrancaParaQuitar.data_vencimento : form.data_vencimento,
@@ -136,16 +144,24 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
   // escolhe outro. O valor só é preenchido se estiver vazio: a cobrança em
   // aberto, que chega depois, continua definindo o valor.
   useEffect(() => {
-    if (!isOpen || planoAlunoEscolhido || !planoAlunoId || !planoIdDaLinha) return;
+    if (!isOpen || inicial || planoAlunoEscolhido || !planoAlunoId || !planoIdDaLinha) return;
     setForm(f => ({
       ...f,
       plano_id: planoIdDaLinha,
       valor_pago: f.valor_pago === '' || f.valor_pago == null ? (precoDaLinha ?? '') : f.valor_pago,
     }));
-  }, [isOpen, planoAlunoId, planoAlunoEscolhido, planoIdDaLinha, precoDaLinha]);
+  }, [isOpen, inicial, planoAlunoId, planoAlunoEscolhido, planoIdDaLinha, precoDaLinha]);
 
   useEffect(() => {
     if (isOpen) {
+      if (inicial) {
+        setForm(f => ({
+          ...f,
+          plano_id: inicial.plano_id ?? '',
+          valor_pago: inicial.valor ?? '',
+          data_vencimento: inicial.data_vencimento,
+        }));
+      }
       carregarDados();
     } else {
       setForm(getInitialForm());
@@ -170,7 +186,7 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
         // Vem da mais recente para a mais antiga: a do ciclo atual é a que
         // normalmente está sendo paga.
         const maisRecente = cobrancas[0];
-        if (maisRecente) {
+        if (maisRecente && !inicial) {
           setCobrancaId(String(maisRecente.id));
           setForm(f => ({ ...f, valor_pago: valorDevidoMensalidade(maisRecente) }));
         }
@@ -181,12 +197,13 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
         showToast.warning('Não foi possível verificar as cobranças em aberto deste aluno. Confira no Financeiro antes de lançar.');
       });
     return () => { cancelado = true; };
-  }, [isOpen, isVisitante, lancarEmAberto, form.aluno_id, planoAlunoId, aguardandoPlano]);
+  }, [isOpen, inicial, isVisitante, lancarEmAberto, form.aluno_id, planoAlunoId, aguardandoPlano]);
 
   const handleCobrancaChange = (id) => {
     setCobrancaId(id);
     const cobranca = cobrancasEmAberto.find(c => String(c.id) === id);
     if (cobranca) setForm(f => ({ ...f, valor_pago: valorDevidoMensalidade(cobranca) }));
+    else if (inicial) setForm(f => ({ ...f, valor_pago: inicial.valor ?? '' }));
   };
 
   async function carregarDados() {
@@ -344,7 +361,7 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
   }
 
   return (
-    <Modal aberto={isOpen} fechar={onClose} title="Novo lançamento" size="md">
+    <Modal aberto={isOpen} fechar={onClose} title={inicial ? `Registrar ${rotuloMesCurto(inicial.competencia)}` : 'Novo lançamento'} size="md">
       <form onSubmit={handleSubmit} className="space-y-5 pt-2">
         {/* Já foi pago ou fica em aberto — só para aluno cadastrado */}
         {!isVisitante && (
@@ -448,6 +465,13 @@ export default function ModalAdicionarPagamentoManual({ isOpen, onClose, onSuces
             <option value="produto">Venda de Produto (Água, Camiseta, etc)</option>
           </Input>
         </div>
+
+        {/* Outro mês no vencimento, ou outra cobrança quitada: o do aviso continua lá */}
+        {inicial && (form.tipo_aula !== 'regular' || cobrancaParaQuitar || form.data_vencimento.slice(0, 7) !== inicial.competencia.slice(0, 7)) && (
+          <p className="text-xs font-medium text-foreground/80 bg-warning-soft p-3 rounded-xl border border-warning/20">
+            {`Deste jeito, ${rotuloMesCurto(inicial.competencia)} continua a registrar: o que vale é uma mensalidade com vencimento nesse mês.`}
+          </p>
+        )}
 
         {/* Vários planos: a cobrança é de um deles */}
         {precisaEscolherPlano && (

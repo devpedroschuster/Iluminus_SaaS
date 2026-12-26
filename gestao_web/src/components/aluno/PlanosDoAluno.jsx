@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { CreditCard, Pause, Play, RefreshCw, RotateCcw, XCircle } from 'lucide-react';
 import { derivarPlanoVigente } from '../../lib/utils';
 import { planosValidos, situacaoPlano, rotuloPlanoAluno } from '../../lib/planosAluno';
+import { selosDoPlano } from '../../lib/aRegistrar';
+import { useSelosPagamento } from '../../hooks/useARegistrar';
 import { alunosService } from '../../services/alunosService';
 import { showToast } from '../shared/showToast';
 import Surface from '../ui/Surface';
@@ -22,7 +24,7 @@ const formatarDataCurta = (iso) => {
 
 const plural = (n, palavra) => `${n} ${palavra}${n === 1 ? '' : 's'}`;
 
-function CartaoPlano({ planoAluno, rotulo, ciclos, hoje, processando, onRenovar, onPausar, onRetomar, onAjustar, onEncerrar, onDesfazer }) {
+function CartaoPlano({ planoAluno, rotulo, ciclos, hoje, selo, processando, onRenovar, onPausar, onRetomar, onAjustar, onEncerrar, onDesfazer }) {
   const situacao = situacaoPlano(planoAluno, hoje);
   const pausado = !!planoAluno.pausado_desde;
   // Forma de recebimento e período do ciclo vigente deste plano.
@@ -35,7 +37,9 @@ function CartaoPlano({ planoAluno, rotulo, ciclos, hoje, processando, onRenovar,
       <div className="space-y-2">
         <h4 className="font-black text-foreground text-lg leading-tight">{rotulo}</h4>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={situacao.tone} variant="soft">{situacao.rotulo}</Badge>
+          {selosDoPlano(situacao, selo).map((s) => (
+            <Badge key={s.codigo} tone={s.tone} variant="soft">{s.rotulo}</Badge>
+          ))}
           {ciclo && (
             <Badge tone={ciclo.forma_recebimento === 'a_vista' ? 'brand' : 'neutral'} variant="soft">
               {ciclo.forma_recebimento === 'a_vista' ? 'À vista' : 'Recorrente'}
@@ -111,6 +115,7 @@ function CartaoPlano({ planoAluno, rotulo, ciclos, hoje, processando, onRenovar,
 }
 
 export default function PlanosDoAluno({
+  alunoId,
   planosAluno,
   ciclos,
   hoje,
@@ -123,6 +128,7 @@ export default function PlanosDoAluno({
 }) {
   const [confirmandoEncerrar, setConfirmandoEncerrar] = useState(null);
   const [processando, setProcessando] = useState(null);
+  const { seloDo, erro: erroSelos } = useSelosPagamento();
 
   const todos = planosAluno ?? [];
   const validos = planosValidos(todos, hoje);
@@ -173,6 +179,12 @@ export default function PlanosDoAluno({
         </Button>
       </div>
 
+      {erroSelos && (
+        <p className="text-sm font-medium text-warning-soft-foreground">
+          Não foi possível conferir os pagamentos: "Em dia" aqui vale só para o prazo do plano.
+        </p>
+      )}
+
       {planosAluno === undefined ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Surface variant="card" padding="lg" className="h-48 animate-pulse" />
@@ -193,6 +205,7 @@ export default function PlanosDoAluno({
               rotulo={rotuloValido(plano)}
               ciclos={ciclosDe(plano.id)}
               hoje={hoje}
+              selo={seloDo(alunoId, plano.id)}
               processando={processando}
               onRenovar={() => onRenovar(plano, rotuloValido(plano))}
               onPausar={() => onPausar(plano)}

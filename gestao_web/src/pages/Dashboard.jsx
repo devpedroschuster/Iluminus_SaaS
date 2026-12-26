@@ -4,10 +4,12 @@ import { dashboardService } from '../services/dashboardService';
 import {
   AlertCircle, Clock, Cake, MessageCircle,
   CheckCircle2, Bell, Users, CalendarCheck,
-  ChevronRight, Wallet,
+  ChevronRight, Wallet, ClipboardList,
 } from 'lucide-react';
 import { addDays, format, startOfMonth } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useARegistrar } from '../hooks/useARegistrar';
+import { vencidasARegistrar, totalARegistrar, rotuloMesCurto } from '../lib/aRegistrar';
 import { formatarMoeda, hojeBrasilia, diasEntre, diasAteAniversario } from '../lib/utils';
 import Surface from '../components/ui/Surface';
 import Skeleton from '../components/ui/Skeleton';
@@ -169,6 +171,10 @@ export default function Dashboard() {
     staleTime: 1000 * 60 * 5,
   });
 
+  // Recorrentes que já venceram e a gestão não registrou.
+  const { linhas: linhasARegistrar, loading: loadingARegistrar, erro: erroARegistrar } = useARegistrar();
+  const aRegistrar = vencidasARegistrar(linhasARegistrar, hojeIso);
+
   // Aliases de loading para manter compatibilidade com os Skeletons abaixo
   const loadingAlunos  = isLoading;
   const loadingPag     = isLoading;
@@ -306,8 +312,39 @@ export default function Dashboard() {
         {/* Coluna esquerda */}
         <div className="space-y-6">
 
+          {/* Recorrentes a registrar */}
+          {erroARegistrar && (
+            <SecaoAviso
+              tipo="warning"
+              icone={<ClipboardList size={18} />}
+              titulo="Não foi possível conferir as mensalidades a registrar"
+            >
+              <p className="text-sm font-medium text-foreground">Atualize a página para tentar de novo.</p>
+            </SecaoAviso>
+          )}
+          {aRegistrar.length > 0 && (
+            <SecaoAviso
+              tipo="warning"
+              icone={<ClipboardList size={18} />}
+              titulo={`${aRegistrar.length} ${aRegistrar.length > 1 ? 'mensalidades' : 'mensalidade'} a registrar — ${formatarMoeda(totalARegistrar(aRegistrar))}`}
+            >
+              <div className="space-y-1">
+                {aRegistrar.slice(0, 5).map(l => (
+                  <CardAluno
+                    key={`${l.plano_aluno_id}-${l.competencia}`}
+                    nome={l.aluno_nome}
+                    info={`${l.plano_nome} · ${rotuloMesCurto(l.competencia)} · ${formatarMoeda(l.valor)}`}
+                  />
+                ))}
+              </div>
+              <Link to="/financeiro" className="inline-block mt-3 text-xs font-bold text-primary-text hover:underline">
+                Conferir no Financeiro
+              </Link>
+            </SecaoAviso>
+          )}
+
           {/* Pagamentos em atraso */}
-          {loadingInadim ? (
+          {loadingInadim || loadingARegistrar ? (
             <Skeleton.Card />
           ) : listaInadimplentes.length > 0 ? (
             <SecaoAviso
@@ -343,7 +380,7 @@ export default function Dashboard() {
                 )}
               </div>
             </SecaoAviso>
-          ) : (
+          ) : aRegistrar.length > 0 || erroARegistrar ? null : (
             <SecaoAviso
               tipo="success"
               icone={<CheckCircle2 size={18} />}

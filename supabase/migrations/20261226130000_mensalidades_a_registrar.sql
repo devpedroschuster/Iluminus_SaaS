@@ -43,7 +43,7 @@ GRANT ALL ON TABLE public.mensalidades_dispensadas TO service_role;
 
 -- 2. A regra.
 CREATE FUNCTION public._mensalidades_a_registrar(p_hoje date, p_aluno_id bigint DEFAULT NULL)
-RETURNS TABLE(aluno_id bigint, aluno_nome text, telefone text, plano_aluno_id uuid, plano_id integer, plano_nome text,
+RETURNS TABLE(aluno_id bigint, aluno_nome text, plano_aluno_id uuid, plano_id integer, plano_nome text,
               competencia date, data_vencimento date, valor numeric, dispensada boolean, dispensa_motivo text)
 LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path = ''
@@ -55,7 +55,7 @@ AS $$
   ciclos AS (
     SELECT h.id, h.aluno_id, h.plano_aluno_id, h.plano_id, h.data_inicio, h.data_fim, h.valor_pago,
            h.forma_recebimento, h.status, h.created_at, pa.encerrado_em,
-           a.nome_completo, a.telefone AS fone
+           a.nome_completo
       FROM public.historico_planos h
       JOIN public.planos_aluno pa ON pa.id = h.plano_aluno_id
       JOIN public.alunos a ON a.id = h.aluno_id
@@ -86,7 +86,7 @@ AS $$
       FROM aniversarios an
      ORDER BY an.plano_aluno_id, an.mes, an.data_inicio DESC, (an.status = 'finalizado'), an.created_at DESC, an.id
   )
-  SELECT vg.aluno_id, vg.nome_completo::text, vg.fone::text, vg.plano_aluno_id, vg.plano_id, p.nome::text,
+  SELECT vg.aluno_id, vg.nome_completo::text, vg.plano_aluno_id, vg.plano_id, p.nome::text,
          vg.mes, vg.venc, coalesce(vg.valor_pago, p.preco)::numeric, md.id IS NOT NULL, md.motivo
     FROM vigentes vg
     LEFT JOIN public.planos p ON p.id = vg.plano_id
@@ -106,7 +106,7 @@ $$;
 
 -- 3. Portas da gestão.
 CREATE FUNCTION public.listar_mensalidades_a_registrar(p_aluno_id bigint DEFAULT NULL)
-RETURNS TABLE(aluno_id bigint, aluno_nome text, telefone text, plano_aluno_id uuid, plano_id integer, plano_nome text,
+RETURNS TABLE(aluno_id bigint, aluno_nome text, plano_aluno_id uuid, plano_id integer, plano_nome text,
               competencia date, data_vencimento date, valor numeric, dispensada boolean, dispensa_motivo text)
 LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path TO 'public'

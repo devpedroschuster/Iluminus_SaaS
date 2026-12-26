@@ -4,10 +4,12 @@ import {
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useFinanceiro } from '../hooks/useFinanceiro';
+import { useARegistrar } from '../hooks/useARegistrar';
 import { TableSkeleton } from '../components/shared/Loading';
 import EmptyState from '../components/ui/EmptyState';
 import ModalAdicionarPagamentoManual from '../components/ModalAdicionarPagamentoManual';
 import TabelaMensalidades from '../components/financeiro/TabelaMensalidades';
+import QuadroARegistrar from '../components/financeiro/QuadroARegistrar';
 import { useModaisLancamento } from '../components/financeiro/useModaisLancamento';
 import { formatarMoeda, valorDevidoMensalidade, hojeBrasilia } from '../lib/utils';
 import {
@@ -15,6 +17,7 @@ import {
   ordenarMensalidades,
   invalidarConsultasFinanceiras,
 } from '../lib/mensalidades';
+import { separarPorMes, rotuloMesCurto } from '../lib/aRegistrar';
 import Surface from '../components/ui/Surface';
 import Input from '../components/ui/Input';
 import Button from '../components/ui/Button';
@@ -29,6 +32,7 @@ export default function Financeiro() {
 
   const queryClient = useQueryClient();
   const { mensalidades, loading } = useFinanceiro(filtros);
+  const aRegistrar = useARegistrar();
   const { acoes, modais } = useModaisLancamento();
   const [busca, setBusca] = useState('');
   const [modalAddOpen, setModalAddOpen] = useState(false);
@@ -62,6 +66,15 @@ export default function Financeiro() {
       (m.alunos?.nome_completo || m.nome_visitante || '').toLowerCase().includes(termo));
     return ordenarMensalidades(filtrarPorStatus(porNome, filtroStatus, hoje), hoje);
   }, [mensalidades, busca, filtroStatus, hoje]);
+
+  // Recorrentes sem pagamento registrado: fora dos totais, porque ainda não
+  // são cobrança.
+  const { doMes, anteriores } = useMemo(() => {
+    const termo = busca.toLowerCase();
+    const porNome = aRegistrar.linhas.filter((l) => (l.aluno_nome || '').toLowerCase().includes(termo));
+    return separarPorMes(porNome, filtros.mes, filtros.ano);
+  }, [aRegistrar.linhas, busca, filtros]);
+  const mesesAnteriores = [...new Set(anteriores.map((l) => l.competencia))].sort();
 
   return (
     <div className="p-8 space-y-8 animate-in fade-in max-w-7xl mx-auto">
@@ -155,6 +168,33 @@ export default function Financeiro() {
           ))}
         </div>
       </Surface>
+
+      {/* Recorrentes a registrar */}
+      {mesesAnteriores.length > 0 && (
+        <Surface variant="card" className="flex flex-wrap items-center gap-3">
+          <AlertCircle size={18} className="text-warning-soft-foreground shrink-0" />
+          <p className="text-sm font-bold text-foreground">
+            {anteriores.length === 1
+              ? '1 mensalidade de mês anterior a registrar'
+              : `${anteriores.length} mensalidades de meses anteriores a registrar`}
+          </p>
+          {mesesAnteriores.map((competencia) => {
+            const [ano, mes] = competencia.split('-').map(Number);
+            return (
+              <Button key={competencia} variant="outline" size="sm" onClick={() => setFiltros({ mes, ano })}>
+                Ver {rotuloMesCurto(competencia)}
+              </Button>
+            );
+          })}
+        </Surface>
+      )}
+      <QuadroARegistrar
+        titulo={`A registrar em ${rotuloMesCurto(`${filtros.ano}-${filtros.mes}`)}`}
+        linhas={doMes}
+        mostrarAluno
+        erro={aRegistrar.erro}
+        onTentarDeNovo={aRegistrar.refetch}
+      />
 
       {/* Tabela Mensalidades */}
       {loading ? (

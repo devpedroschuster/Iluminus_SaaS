@@ -2234,6 +2234,7 @@ export default function PerfilAluno() {
         {abaAtiva === 'planos' && (
           <div className="space-y-6 animate-in slide-in-from-bottom-4">
             <PlanosDoAluno
+              alunoId={id}
               planosAluno={planosAluno}
               ciclos={planos}
               hoje={hojeStr}

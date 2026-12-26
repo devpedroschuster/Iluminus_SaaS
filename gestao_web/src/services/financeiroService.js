@@ -419,6 +419,41 @@ async listarModalidadesDoAluno(alunoId) {
     return data;
   },
 
+  /** Meses de plano recorrente sem mensalidade lançada, de todos ou de um aluno. */
+  async listarARegistrar(alunoId = null) {
+    const { data, error } = await supabase.rpc('listar_mensalidades_a_registrar', {
+      p_aluno_id: alunoId ? Number(alunoId) : null,
+    });
+    if (error) throw error;
+    return data ?? [];
+  },
+
+  async dispensarMes(planoAlunoId, competencia, motivo) {
+    const { error } = await supabase.rpc('dispensar_mensalidade', {
+      p_plano_aluno_id: planoAlunoId, p_competencia: competencia, p_motivo: motivo,
+    });
+    if (error) throw error;
+  },
+
+  async desfazerDispensa(planoAlunoId, competencia) {
+    const { error } = await supabase.rpc('desfazer_dispensa_mensalidade', {
+      p_plano_aluno_id: planoAlunoId, p_competencia: competencia,
+    });
+    if (error) throw error;
+  },
+
+  /** Aluno e plano de cada cobrança de plano em aberto já vencida. */
+  async listarPlanosAtrasados(hoje) {
+    const { data, error } = await supabase
+      .from('mensalidades')
+      .select('aluno_id, plano_aluno_id')
+      .in('tipo_aula', ['regular', 'plano_livre'])
+      .in('status', ['pendente', 'atrasado'])
+      .lt('data_vencimento', hoje);
+    if (error) throw error;
+    return data ?? [];
+  },
+
   async excluirCobrancasEmAberto(ids) {
     if (!ids?.length) return 0;
     const { data, error } = await supabase

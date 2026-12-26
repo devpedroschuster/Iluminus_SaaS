@@ -4,12 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import { alunosService } from '../../services/alunosService';
 import { rotuloPlanoAluno } from '../../lib/planosAluno';
 import { useMensalidadesDoAluno } from '../../hooks/useFinanceiro';
+import { useARegistrar } from '../../hooks/useARegistrar';
 import { TableSkeleton } from '../shared/Loading';
 import EmptyState from '../ui/EmptyState';
 import Surface from '../ui/Surface';
 import Button from '../ui/Button';
 import ModalAdicionarPagamentoManual from '../ModalAdicionarPagamentoManual';
 import TabelaMensalidades from './TabelaMensalidades';
+import QuadroARegistrar from './QuadroARegistrar';
 import { useModaisLancamento } from './useModaisLancamento';
 import { formatarMoeda, formatarData, hojeBrasilia } from '../../lib/utils';
 import {
@@ -47,6 +49,7 @@ const CardResumo = ({ titulo, valor, detalhe, icone, tone }) => (
 export default function AbaFinanceiroAluno({ aluno, alunoId }) {
   const hoje = hojeBrasilia();
   const { mensalidades, loading, erro, refetch } = useMensalidadesDoAluno(alunoId);
+  const aRegistrar = useARegistrar(alunoId);
   const { acoes, modais } = useModaisLancamento();
   const [filtro, setFiltro] = useState('todos');
   const [modalAberto, setModalAberto] = useState(false);
@@ -105,6 +108,13 @@ export default function AbaFinanceiroAluno({ aluno, alunoId }) {
           tone="info"
         />
       </div>
+
+      <QuadroARegistrar
+        titulo="A registrar"
+        linhas={aRegistrar.linhas}
+        erro={aRegistrar.erro}
+        onTentarDeNovo={aRegistrar.refetch}
+      />
 
       <div className="flex gap-1.5">
         {FILTROS.map(({ valor, label }) => (

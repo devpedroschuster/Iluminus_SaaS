@@ -178,6 +178,9 @@ export const CONSULTAS_FINANCEIRAS = [
   // quando um pagamento é ligado ao ciclo.
   ['repasses-previstos'],
   ['ciclo-do-vencimento'],
+  // Meses recorrentes a registrar e os selos de pagamento atrasado.
+  ['a-registrar'],
+  ['planos-com-atraso'],
 ];
 
 export function invalidarConsultasFinanceiras(queryClient) {

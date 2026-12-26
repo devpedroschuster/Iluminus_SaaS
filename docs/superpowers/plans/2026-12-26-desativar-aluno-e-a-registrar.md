@@ -45,7 +45,7 @@
 **Files:** `supabase/migrations/20261226130000_mensalidades_a_registrar.sql`, a down, `scripts/sql-tests/mensalidades_a_registrar.sql`
 
 **Produces:**
-- `listar_mensalidades_a_registrar(p_aluno_id bigint DEFAULT NULL)` → `aluno_id, aluno_nome, telefone, plano_aluno_id, plano_id, plano_nome, competencia, data_vencimento, valor, dispensada, dispensa_motivo`
+- `listar_mensalidades_a_registrar(p_aluno_id bigint DEFAULT NULL)` → `aluno_id, aluno_nome, plano_aluno_id, plano_id, plano_nome, competencia, data_vencimento, valor, dispensada, dispensa_motivo`
 - `dispensar_mensalidade(p_plano_aluno_id uuid, p_competencia date, p_motivo text) returns void`
 - `desfazer_dispensa_mensalidade(p_plano_aluno_id uuid, p_competencia date) returns void`
 - `_mensalidades_a_registrar(p_hoje date, p_aluno_id bigint)`: a regra, com a data como parâmetro para o teste.
